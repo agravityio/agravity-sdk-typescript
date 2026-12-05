@@ -1,0 +1,44 @@
+{
+	"name": "@agravity/ts-private",
+	"version": "12.0.3",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/agravityio/agravity-sdk-typescript"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"module": "./dist/esm/index.js",
+	"sideEffects": false,
+	"scripts": {
+		"build": "tsc && tsc -p tsconfig.esm.json",
+		"prepare": "npm run build"
+	},
+	"devDependencies": {
+		"typescript": "^4.0 || ^5.0"
+	},
+	"publishConfig": {
+		"registry": "https://registry.npmjs.org/",
+		"access": "public"
+	},
+	"description": "The Agravity GlobalDAM API which allows authenticated users to access the Agravity GlobalDAM Backend (framework independent, Node 18+ and browsers)",
+	"author": "Philipp Losbichler",
+	"keywords": [
+		"agravity",
+		"dam",
+		"globaldam",
+		"apifirst",
+		"api",
+		"sdk",
+		"typescript",
+		"private",
+		"node",
+		"fetch"
+	],
+	"license": "MIT",
+	"files": [
+		"dist"
+	],
+	"engines": {
+		"node": ">=18"
+	}
+}

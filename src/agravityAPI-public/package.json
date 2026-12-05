@@ -1,30 +1,18 @@
 {
 	"name": "@agravity/public",
-	"version": "12.0.2",
-	"description": "The Agravity GlobalDAM API which allowes API key authenticated access the Agravity GlobalDAM Backend",
-	"author": "Philipp Losbichler",
+	"version": "12.0.3",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/agravityio/agravity-sdk-typescript"
 	},
-	"keywords": [
-		"agravity",
-		"dam",
-		"globaldam",
-		"apifirst",
-		"api",
-		"sdk",
-		"typescript",
-		"public"
-	],
-	"license": "MIT License",
 	"scripts": {
 		"prepare": "npm run build",
 		"build": "ng-packagr -p ng-package.json"
 	},
 	"peerDependencies": {
 		"@angular/core": "^21.0.0",
-		"rxjs": "^7.4.0"
+		"rxjs": "^7.4.0",
+		"@angular/common": "^21.0.0"
 	},
 	"devDependencies": {
 		"@angular/common": "^21.0.0",
@@ -39,9 +27,23 @@
 		"zone.js": "^0.15.0"
 	},
 	"publishConfig": {
-		"access": "public",
-		"registry": "https://registry.npmjs.org/"
+		"registry": "https://registry.npmjs.org/",
+		"access": "public"
 	},
+	"description": "The Agravity GlobalDAM API which allows API key authenticated access to the Agravity GlobalDAM Backend (Angular)",
+	"author": "Philipp Losbichler",
+	"keywords": [
+		"agravity",
+		"dam",
+		"globaldam",
+		"apifirst",
+		"api",
+		"sdk",
+		"typescript",
+		"public",
+		"angular"
+	],
+	"license": "MIT",
 	"overrides": {
 		"magic-string": "0.30.17"
 	}
