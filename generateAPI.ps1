@@ -307,7 +307,7 @@ foreach ($folder in "agravityAPI-private", "agravityAPI-public", "agravityAPI-ts
         # must be a valid SPDX identifier, otherwise npm shows the license as invalid
         license     = "MIT"
     })
-    $json.repository.url = "git+https://github.com/agravityio/agravity-sdk-typescript"
+    $json.repository.url = "git+https://github.com/agravityio/agravity-sdk-typescript.git"
     $json.publishConfig | Add-Member -NotePropertyName access -NotePropertyValue "public" -Force
     if ($isAngular) {
         # the generated services import @angular/common/http

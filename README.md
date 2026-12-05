@@ -34,5 +34,16 @@ To check a build locally: `node scripts/verify-package.mjs src/agravityAPI-publi
 
 ### One-time setup
 
-The workflow publishes with the repository secret `NPM_TOKEN`: an npm granular access token with read and write access to the `@agravity` scope.
-Once a package exists on npm, you can configure npm trusted publishing for it (repository `agravityio/agravity-sdk-typescript`, workflow `npm-packages.yml`); the token is then no longer needed for that package.
+The workflow publishes with npm trusted publishing: no npm token is stored in GitHub.
+Every package has a trusted publisher on npmjs.com (GitHub Actions, organization `agravityio`, repository `agravity-sdk-typescript`, workflow `npm-packages.yml`, allowed action `npm publish`).
+`repository.url` in each `package.json` must match this repository, which `generateAPI.ps1` sets.
+
+To add a new package, it must exist on npm before a trusted publisher can be configured:
+publish its first version with a short-lived granular access token, then configure the trusted publisher (needs npm 11.15+ and 2FA on your account):
+
+```console
+npm login
+npm trust github @agravity/<name> --file npm-packages.yml --repo agravityio/agravity-sdk-typescript --allow-publish
+```
+
+A new trusted publisher expires if no publish succeeds with it within 2 days, so configure it right before a release.
