@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project does not adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 It will be upgraded when the Agravity Backend is upgraded and will have the same version.
 
+## AgravityAPI <a name="12.0.4"/> [12.0.4](https://www.npmjs.com/package/@agravity/private/v/12.0.4) (2026-12-06)
+
+- Publish with npm trusted publishing; repository url with .git
+  - repository.url ends with .git, so npm no longer corrects it on publish; trusted publishing requires it to match the repository
+  - The publish step no longer uses the NPM_TOKEN secret: it authenticates with OIDC, which also creates the provenance statement
+  - README: one-time setup with trusted publishing, and how to add a new package
+- The generated files no longer contain the API version in their header comment
+- No API changes
+
 ## AgravityAPI <a name="12.0.3"/> [12.0.3](https://www.npmjs.com/package/@agravity/private/v/12.0.3) (2026-12-05)
 
 - The npm packages contain the built library again (FESM bundle and type declarations). Since about version 6.0 they contained only the TypeScript sources without entry points and could not be imported; 12.0.0 to 12.0.2 are deprecated.
