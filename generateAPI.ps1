@@ -109,7 +109,7 @@ function ReplaceStringInFiles {
     param (
         [Parameter(Mandatory = $true, Position = 0)][string]$FolderPath,
         [Parameter(Mandatory = $true, Position = 1)][string]$SearchString,
-        [Parameter(Mandatory = $true, Position = 2)][string]$ReplaceString,
+        [Parameter(Mandatory = $true, Position = 2)][AllowEmptyString()][string]$ReplaceString,
         [switch]$Literal
     )
 
@@ -165,7 +165,7 @@ function GetChangelogEntriesSinceLastTag {
     }
 
     # PowerShell returns the output line by line: join it, otherwise multi-line bodies fall apart
-    $rawLog = (git log $gitRange --format="%s%x1f%b%x1e" 2>$null) -join "`n"
+    $rawLog = (git log $gitRange --no-merges --format="%s%x1f%b%x1e" 2>$null) -join "`n"
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($rawLog)) {
         return @()
     }
@@ -189,9 +189,27 @@ function GetChangelogEntriesSinceLastTag {
             continue
         }
 
-        $bodyLines = ($body -split "`r?`n") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and $_ -notmatch '^(Co-Authored-By|Signed-off-by):' }
-        $indentedBody = ($bodyLines | ForEach-Object { "  - $($_.Trim())" }) -join "`n"
-        $entries += "- $subject`n$indentedBody"
+        # one sub-item per "- " item or paragraph of the body; lines wrapped in the commit message are joined
+        $items = @()
+        $current = $null
+        foreach ($line in ($body -split "`r?`n")) {
+            $text = $line.Trim()
+            if ($text -match '^(Co-Authored-By|Signed-off-by):') {
+                continue
+            }
+            if ($text -eq "") {
+                if ($null -ne $current) { $items += $current; $current = $null }
+            } elseif ($text -match '^[-*]\s+(.*)$') {
+                if ($null -ne $current) { $items += $current }
+                $current = $Matches[1]
+            } elseif ($null -ne $current) {
+                $current += " $text"
+            } else {
+                $current = $text
+            }
+        }
+        if ($null -ne $current) { $items += $current }
+        $entries += (@("- $subject") + ($items | ForEach-Object { "  - $_" })) -join "`n"
     }
 
     return $entries
@@ -242,6 +260,10 @@ ReplaceStringInFiles -FolderPath "src" -SearchString "default_value\?: object \|
 Write-Host "Replace default_value complete"
 ReplaceStringInFiles -FolderPath "src" -SearchString "ai\?: object \| null;" -ReplaceString "ai?: any | null;"
 Write-Host "Replace ai complete"
+# The generators write the API version into the header of every file and have no option to leave it out.
+# Without it, a version bump only changes package.json and README.md instead of every file.
+ReplaceStringInFiles -FolderPath "src" -SearchString "(?m)^ \* The version of the OpenAPI document: .*\r?\n" -ReplaceString ""
+Write-Host "Remove version from file headers complete"
 
 # add line in file src\agravityAPI-private\api\assetManagement.agravity.ts after line 482
 #$fileContent = Get-Content "src\agravityAPI-private\api\assetManagement.agravity.ts"
@@ -307,7 +329,7 @@ foreach ($folder in "agravityAPI-private", "agravityAPI-public", "agravityAPI-ts
         # must be a valid SPDX identifier, otherwise npm shows the license as invalid
         license     = "MIT"
     })
-    $json.repository.url = "git+https://github.com/agravityio/agravity-sdk-typescript"
+    $json.repository.url = "git+https://github.com/agravityio/agravity-sdk-typescript.git"
     $json.publishConfig | Add-Member -NotePropertyName access -NotePropertyValue "public" -Force
     if ($isAngular) {
         # the generated services import @angular/common/http

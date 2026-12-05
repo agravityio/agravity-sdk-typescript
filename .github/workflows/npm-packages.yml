@@ -46,8 +46,8 @@ jobs:
 
       - name: Publish
         if: startsWith(github.ref, 'refs/tags/')
+        # authenticates with npm trusted publishing (OIDC, id-token: write), which also adds provenance; no token
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           DIR: ${{ steps.check.outputs.dir }}
           VERSION: ${{ github.ref_name }}
         run: |
@@ -60,4 +60,4 @@ jobs:
           # prereleases (12.0.0-alpha.1) get the dist-tag "alpha" instead of "latest"
           tag=latest
           case "$VERSION" in *-*) tag="${VERSION#*-}"; tag="${tag%%.*}";; esac
-          npm publish "$DIR" --access public --provenance --tag "$tag"
+          npm publish "$DIR" --access public --tag "$tag"

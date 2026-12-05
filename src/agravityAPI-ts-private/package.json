@@ -1,9 +1,9 @@
 {
 	"name": "@agravity/ts-private",
-	"version": "12.0.3",
+	"version": "12.0.4",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/agravityio/agravity-sdk-typescript"
+		"url": "git+https://github.com/agravityio/agravity-sdk-typescript.git"
 	},
 	"main": "./dist/index.js",
 	"types": "./dist/index.d.ts",
