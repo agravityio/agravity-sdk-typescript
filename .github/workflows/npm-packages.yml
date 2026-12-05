@@ -1,0 +1,63 @@
+# Builds and checks the four SDK packages on every pull request and push to main.
+# Pushing a version tag (e.g. 12.0.4) also publishes them to npm; see README.md.
+name: npm packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+*']
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance and trusted publishing
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [agravityAPI-private, agravityAPI-public, agravityAPI-ts-private, agravityAPI-ts-public]
+    defaults:
+      run:
+        working-directory: src/${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Install
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Check package
+        id: check
+        run: |
+          # Angular packages are published from the ng-packagr output, the others from their own folder
+          if [ -f ng-package.json ]; then dir=./dist; else dir=.; fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          # on a tag, the package version must match the tag
+          node "$GITHUB_WORKSPACE/scripts/verify-package.mjs" "$dir" ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+
+      - name: Publish
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIR: ${{ steps.check.outputs.dir }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          name=$(node -p "require('$DIR/package.json').name")
+          # makes re-running a partly failed release safe
+          if [ -n "$(npm view "$name@$VERSION" version 2>/dev/null)" ]; then
+            echo "$name@$VERSION is already published"
+            exit 0
+          fi
+          # prereleases (12.0.0-alpha.1) get the dist-tag "alpha" instead of "latest"
+          tag=latest
+          case "$VERSION" in *-*) tag="${VERSION#*-}"; tag="${tag%%.*}";; esac
+          npm publish "$DIR" --access public --provenance --tag "$tag"

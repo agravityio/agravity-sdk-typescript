@@ -1,24 +1,26 @@
+# Generates the four SDK packages from the locally running backend into .\src.
+# Publishing is done by GitHub Actions when a version tag is pushed (see README.md).
+#   -NoPrompt: run without waiting for key presses and without copying to the portal
+param ([switch]$NoPrompt)
+
+function Wait-Key {
+    if ($NoPrompt) { return }
+    Write-Host "Press any key to continue ..."
+    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+}
+
 # check if $env:OAUTH2_TOKEN is set, if not: exit
 if ($null -eq $env:AGRAVITY_OAUTH2_TOKEN) {
     Write-Host "Please set AGRAVITY_OAUTH2_TOKEN environment variable"
-    # wait for user input
-    Write-Host "Press any key to continue ..."
-    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-    exit
+    Wait-Key
+    exit 1
 }
 
 # check if $env:OPENAPI_GENERATOR is set, if not: exit
 if ($null -eq $env:OPENAPI_GENERATOR) {
     Write-Host "Please set OPENAPI_GENERATOR path to the openapi-generator-cli.jar"
-    # wait for user input
-    Write-Host "Press any key to continue ..."
-    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-    exit
-}
-
-# Check if rimraf is installed, if not: install it globally
-if (-not (Get-Command rimraf -ErrorAction SilentlyContinue)) {
-    npm install -g rimraf
+    Wait-Key
+    exit 1
 }
 
 # check REST API endpoint /version if backend is running with API key $env:API_KEY as "x-functions-key" header, catch it and if it is not running: exit
@@ -26,10 +28,8 @@ $version = (Invoke-RestMethod -Uri http://localhost:7072/api/version -Method Get
 
 if ($null -eq $version) {
     Write-Host "Please start backend before generating API"
-    # wait for user input
-    Write-Host "Press any key to continue ..."
-    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-    exit
+    Wait-Key
+    exit 1
 }
 
 # get portal path from apiPath.txt file (optional)
@@ -47,9 +47,7 @@ Write-Host "Using apiPath: $apiPath"
 # echo apiVersion
 Write-Host "Generate API with apiVersion: $version"
 
-# wait for user input
-Write-Host "Press any key to continue ..."
-$null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+Wait-Key
 
 Write-Host "Start generating API ..."
 Write-Host "Removing old src folder ..."
@@ -68,10 +66,8 @@ Invoke-WebRequest -Uri "http://localhost:7071/api/openapi/v3.json" -Headers @{"A
 if (!(Test-Path "openapi.json") -or (Get-Content "openapi.json" -Raw) -eq "") {
     Write-Host "openapi.json is empty or does not exist"
     Write-Host "Please start backend before generating API"
-    # wait for user input
-    Write-Host "Press any key to continue ..."
-    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-    exit
+    Wait-Key
+    exit 1
 }
 
 $angularVersion = "21.0.0"
@@ -80,6 +76,9 @@ $angularVersion = "21.0.0"
 $params = "apiModulePrefix=Agravity,configurationPrefix=Agravity,modelFileSuffix=.agravity,serviceFileSuffix=.agravity,ngVersion=$angularVersion,npmName=@agravity/private,supportsES6=true,npmRepository=https://registry.npmjs.org/,useSingleRequestParameter=true"
 #npx @openapitools/openapi-generator-cli generate -i openapi.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
 java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
+# framework independent client (Node 18+, browsers): uses fetch, property names stay as in the API (snake_case)
+$fetchParams = "supportsES6=true,npmRepository=https://registry.npmjs.org/,modelPropertyNaming=original"
+java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-fetch -o src/agravityAPI-ts-private/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-private"
 
 # delete openapi.json
 Remove-Item -Path .\openapi.json -Force
@@ -91,15 +90,14 @@ Invoke-WebRequest -Uri "http://localhost:7072/api/openapi/v3.json" -OutFile "ope
 if (!(Test-Path "openapi.json") -or (Get-Content "openapi.json" -Raw) -eq "") {
     Write-Host "openapi.json is empty or does not exist"
     Write-Host "Please start backend before generating API"
-    # wait for user input
-    Write-Host "Press any key to continue ..."
-    $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
-    exit
+    Wait-Key
+    exit 1
 }
 
 $params = "apiModulePrefix=AgravityPublic,configurationPrefix=AgravityPublic,modelFileSuffix=.pub.agravity,serviceFileSuffix=.pub.agravity,ngVersion=$angularVersion,npmName=@agravity/public,supportsES6=true,npmRepository=https://registry.npmjs.org/,useSingleRequestParameter=true"
 #npx @openapitools/openapi-generator-cli generate -i openapi.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
 java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
+java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-fetch -o src/agravityAPI-ts-public/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-public"
 
 # delete openapi.json
 Remove-Item -Path .\openapi.json -Force
@@ -129,31 +127,6 @@ function ReplaceStringInFiles {
             }
         }
     }
-}
-
-function Assert-LastExitCode {
-    [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $true)][string]$CommandName
-    )
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "$CommandName failed with exit code $LASTEXITCODE"
-    }
-}
-
-# npm requires an explicit --tag for prerelease versions (e.g. 12.0.0-alpha.1 -> "alpha"),
-# otherwise they would be published as "latest". Stable versions keep the default tag.
-function Get-NpmPublishTagArgs {
-    [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $true)][string]$Version
-    )
-
-    if ($Version -match '^\d+\.\d+\.\d+-([0-9A-Za-z-]+)') {
-        return @("--tag", $Matches[1])
-    }
-    return @()
 }
 
 function ConvertTo-JsonWithoutHtmlEscaping {
@@ -312,59 +285,41 @@ ReplaceStringInFiles -FolderPath "src" -SearchString "`r`n" -ReplaceString "`n"
 
 # Get-ChildItem -Path "src" -Recurse -File | ForEach-Object {(Get-Content $_.FullName -Raw) -replace ,  | Set-Content $_.FullName -NoNewline }
 
-# set author to git user
+# set the package.json fields that the generator does not take as parameters
 $author = (git config user.name)
-# must be a valid SPDX identifier, otherwise npm shows the license as invalid
-$licence = "MIT"
-$description = "The Agravity GlobalDAM API which allowes authenticated user to access the Agravity GlobalDAM Backend"
-$repoUrl = "git+https://github.com/agravityio/agravity-sdk-typescript"
-
-# sets the package.json fields that the generator does not take as parameters
-function Set-PackageMetadata {
-    param ($Json)
-    $Json.repository.url = $repoUrl
-    $Json.publishConfig | Add-Member -NotePropertyName access -NotePropertyValue "public" -Force
-    # the generated services import @angular/common/http
-    $Json.peerDependencies | Add-Member -NotePropertyName "@angular/common" -NotePropertyValue "^$angularVersion" -Force
-    $Json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
+$keywords = @("agravity", "dam", "globaldam", "apifirst", "api", "sdk", "typescript")
+$descriptions = @{
+    "private" = "The Agravity GlobalDAM API which allows authenticated users to access the Agravity GlobalDAM Backend"
+    "public"  = "The Agravity GlobalDAM API which allows API key authenticated access to the Agravity GlobalDAM Backend"
 }
+foreach ($folder in "agravityAPI-private", "agravityAPI-public", "agravityAPI-ts-private", "agravityAPI-ts-public") {
+    $kind = if ($folder.EndsWith("private")) { "private" } else { "public" }
+    $isAngular = Test-Path "src/$folder/ng-package.json"
+    $path = "src/$folder/package.json"
+    $json = Get-Content -Path $path -Raw | ConvertFrom-Json
 
-#set array of keywords: agravity, dam, globaldam
-$keywords = @("agravity", "dam", "globaldam","apifirst","api","sdk","typescript")
+    $json.author = $author
+    # must be a valid SPDX identifier, otherwise npm shows the license as invalid
+    $json.license = "MIT"
+    $json.repository.url = "git+https://github.com/agravityio/agravity-sdk-typescript"
+    $json.publishConfig | Add-Member -NotePropertyName access -NotePropertyValue "public" -Force
+    if ($isAngular) {
+        $json.keywords = $keywords + $kind + "angular"
+        $json.description = "$($descriptions[$kind]) (Angular)"
+        # the generated services import @angular/common/http
+        $json.peerDependencies | Add-Member -NotePropertyName "@angular/common" -NotePropertyValue "^$angularVersion" -Force
+        $json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
+    } else {
+        $json.keywords = $keywords + $kind + "node" + "fetch"
+        $json.description = "$($descriptions[$kind]) (framework independent, Node 18+ and browsers)"
+        # publish only the build output: without "files" npm falls back to .gitignore, which excludes dist
+        $json | Add-Member -NotePropertyName files -NotePropertyValue @("dist") -Force
+        # fetch is global from Node 18 on
+        $json | Add-Member -NotePropertyName engines -NotePropertyValue @{ node = ">=18" } -Force
+    }
 
-#create copy of keywords and add "private" to it
-$privateKeywords = $keywords
-$privateKeywords += "private"
-
-# parse package.json, change stuff and write it back
-$json = Get-Content -Path src/agravityAPI-private/package.json -Raw | ConvertFrom-Json
-
-$json.keywords = $privateKeywords
-$json.author = $author
-$json.license = $licence
-$json.description = $description
-Set-PackageMetadata $json
-
-$json | ConvertTo-JsonWithoutHtmlEscaping -Depth 100 | Set-Content -Path src/agravityAPI-private/package.json
-
-############### public ###############
-
-# parse package.json, change stuff and write it back
-#create copy of keywords and add "public" to it
-$publicKeywords = $keywords
-$publicKeywords += "public"
-
-$description = "The Agravity GlobalDAM API which allowes API key authenticated access the Agravity GlobalDAM Backend"
-
-$json = Get-Content -Path src/agravityAPI-public/package.json -Raw | ConvertFrom-Json
-
-$json.keywords = $publicKeywords
-$json.author = $author
-$json.license = $licence
-$json.description = $description
-Set-PackageMetadata $json
-
-$json | ConvertTo-JsonWithoutHtmlEscaping -Depth 100 | Set-Content -Path src/agravityAPI-public/package.json
+    $json | ConvertTo-JsonWithoutHtmlEscaping -Depth 100 | Set-Content -Path $path
+}
 
 # pretty print whole project using prettier
 npx prettier --write src/**
@@ -372,61 +327,29 @@ npx prettier --write src/**
 ######################### ASK FOR COPY SRC FILES TO AGRVITY-ANGULAR-APP #########################
 
 # ask for copy src files to agrvity-angular-app
-Write-Host "Do you want to copy src files to unleashed portal ($apiPath)? (y/n)"
-$answer = Read-Host
+$answer = "n"
+if (-not $NoPrompt) {
+    Write-Host "Do you want to copy src files to unleashed portal ($apiPath)? (y/n)"
+    $answer = Read-Host
+}
 if ($answer -eq "y") {
     # copy src files to agrvity-angular-app
-    $privateSrc = $apiPath+"\private\src" 
+    $privateSrc = $apiPath+"\private\src"
     Remove-Item -Path $privateSrc -Recurse -Force -ErrorAction SilentlyContinue
     Copy-Item -Path .\src\agravityAPI-private -Destination $privateSrc -Recurse -Force
 
     $publicSrc = $apiPath+"\public\src"
-    Remove-Item -Path $publicSrc -Recurse -Force -ErrorAction SilentlyContinue 
+    Remove-Item -Path $publicSrc -Recurse -Force -ErrorAction SilentlyContinue
     Copy-Item -Path .\src\agravityAPI-public -Destination $publicSrc -Recurse -Force
 
     Write-Host "Copy complete"
-
-    # publish private and public package to npm (only when copied)
-    Write-Host "Do you want to publish private and public package to npm? (y/n)"
-    $answer = Read-Host
-    if ($answer -eq "y") {
-        npm login
-
-        $publishTagArgs = Get-NpmPublishTagArgs -Version $version
-        if ($publishTagArgs.Count -gt 0) {
-            Write-Host "Prerelease version $version detected, publishing with $($publishTagArgs -join ' ')"
-        }
-
-        # publish private package to npm
-        Set-Location src/agravityAPI-private
-        npm install --ignore-scripts
-        Assert-LastExitCode -CommandName "npm install (private)"
-        npm run build
-        Assert-LastExitCode -CommandName "npm run build (private)"
-        # publish the ng-packagr output: the source folder has only .ts files and no entry points
-        # "./" is required: a bare "dist" is resolved as the npm package named "dist"
-        npm publish ./dist --access public @publishTagArgs
-        Assert-LastExitCode -CommandName "npm publish (private)"
-        rimraf node_modules package-lock.json
-        Assert-LastExitCode -CommandName "rimraf (private)"
-        
-        # publish public package to npm
-        Set-Location ../agravityAPI-public
-        npm install --ignore-scripts
-        Assert-LastExitCode -CommandName "npm install (public)"
-        npm run build
-        Assert-LastExitCode -CommandName "npm run build (public)"
-        npm publish ./dist --access public @publishTagArgs
-        Assert-LastExitCode -CommandName "npm publish (public)"
-        rimraf node_modules package-lock.json
-        Assert-LastExitCode -CommandName "rimraf (public)"
-
-        Set-Location ../..
-        AddPublishedVersionToChangelog -ChangelogPath ".\changelog.md" -Version $version
-        Write-Host "Publish complete"
-
-        code.cmd .\changelog.md
-    }
 }
 
+AddPublishedVersionToChangelog -ChangelogPath ".\changelog.md" -Version $version
 
+Write-Host ""
+Write-Host "Generated $version. To publish it (see README.md):"
+Write-Host "  1. Review src and changelog.md, commit and merge to main"
+Write-Host "  2. git tag $version; git push origin $version"
+Write-Host "GitHub Actions then builds, checks and publishes all four packages."
+if (-not $NoPrompt) { code.cmd .\changelog.md }
