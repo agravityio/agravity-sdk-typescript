@@ -3,3 +3,4 @@
 .gitignore
 .openapi-generator*
 *.sh
+.npmignore

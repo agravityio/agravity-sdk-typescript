@@ -164,7 +164,8 @@ function GetChangelogEntriesSinceLastTag {
         $gitRange = "HEAD"
     }
 
-    $rawLog = git log $gitRange --format="%s%x1f%b%x1e" 2>$null
+    # PowerShell returns the output line by line: join it, otherwise multi-line bodies fall apart
+    $rawLog = (git log $gitRange --format="%s%x1f%b%x1e" 2>$null) -join "`n"
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($rawLog)) {
         return @()
     }
@@ -188,7 +189,7 @@ function GetChangelogEntriesSinceLastTag {
             continue
         }
 
-        $bodyLines = ($body -split "`r?`n") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+        $bodyLines = ($body -split "`r?`n") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and $_ -notmatch '^(Co-Authored-By|Signed-off-by):' }
         $indentedBody = ($bodyLines | ForEach-Object { "  - $($_.Trim())" }) -join "`n"
         $entries += "- $subject`n$indentedBody"
     }
@@ -225,7 +226,7 @@ function AddPublishedVersionToChangelog {
 
     $newEntry = "$versionHeader`n`n$entryText"
     $updatedContent = $changelogContent.Replace($marker, "$marker`n`n$newEntry")
-    Set-Content -Path $ChangelogPath -Value $updatedContent
+    Set-Content -Path $ChangelogPath -Value $updatedContent -NoNewline
 
     Write-Host "Added changelog entry for published version $Version"
 }
@@ -298,20 +299,21 @@ foreach ($folder in "agravityAPI-private", "agravityAPI-public", "agravityAPI-ts
     $path = "src/$folder/package.json"
     $json = Get-Content -Path $path -Raw | ConvertFrom-Json
 
-    $json.author = $author
-    # must be a valid SPDX identifier, otherwise npm shows the license as invalid
-    $json.license = "MIT"
+    # Add-Member -Force also adds fields the generator leaves out (typescript-fetch has no license and keywords)
+    $json | Add-Member -Force -NotePropertyMembers ([ordered]@{
+        description = "$($descriptions[$kind]) ($(if ($isAngular) { "Angular" } else { "framework independent, Node 18+ and browsers" }))"
+        author      = $author
+        keywords    = $keywords + $kind + $(if ($isAngular) { @("angular") } else { @("node", "fetch") })
+        # must be a valid SPDX identifier, otherwise npm shows the license as invalid
+        license     = "MIT"
+    })
     $json.repository.url = "git+https://github.com/agravityio/agravity-sdk-typescript"
     $json.publishConfig | Add-Member -NotePropertyName access -NotePropertyValue "public" -Force
     if ($isAngular) {
-        $json.keywords = $keywords + $kind + "angular"
-        $json.description = "$($descriptions[$kind]) (Angular)"
         # the generated services import @angular/common/http
         $json.peerDependencies | Add-Member -NotePropertyName "@angular/common" -NotePropertyValue "^$angularVersion" -Force
         $json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
     } else {
-        $json.keywords = $keywords + $kind + "node" + "fetch"
-        $json.description = "$($descriptions[$kind]) (framework independent, Node 18+ and browsers)"
         # publish only the build output: without "files" npm falls back to .gitignore, which excludes dist
         $json | Add-Member -NotePropertyName files -NotePropertyValue @("dist") -Force
         # fetch is global from Node 18 on
