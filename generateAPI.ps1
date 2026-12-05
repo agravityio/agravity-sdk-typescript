@@ -314,11 +314,20 @@ ReplaceStringInFiles -FolderPath "src" -SearchString "`r`n" -ReplaceString "`n"
 
 # set author to git user
 $author = (git config user.name)
-$licence = "MIT License"
+# must be a valid SPDX identifier, otherwise npm shows the license as invalid
+$licence = "MIT"
 $description = "The Agravity GlobalDAM API which allowes authenticated user to access the Agravity GlobalDAM Backend"
-$repoUrl =   '    "url": "git+https://github.com/agravityio/agravity-sdk-typescript"'
-#$repoUrl =   '"repository": { "type": "git","url": "git+https://github.com/agravityio/agravity-sdk-typescript"},'
-$access =   '"access": "public",'
+$repoUrl = "git+https://github.com/agravityio/agravity-sdk-typescript"
+
+# sets the package.json fields that the generator does not take as parameters
+function Set-PackageMetadata {
+    param ($Json)
+    $Json.repository.url = $repoUrl
+    $Json.publishConfig | Add-Member -NotePropertyName access -NotePropertyValue "public" -Force
+    # the generated services import @angular/common/http
+    $Json.peerDependencies | Add-Member -NotePropertyName "@angular/common" -NotePropertyValue "^$angularVersion" -Force
+    $Json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
+}
 
 #set array of keywords: agravity, dam, globaldam
 $keywords = @("agravity", "dam", "globaldam","apifirst","api","sdk","typescript")
@@ -334,16 +343,9 @@ $json.keywords = $privateKeywords
 $json.author = $author
 $json.license = $licence
 $json.description = $description
-$json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
+Set-PackageMetadata $json
 
 $json | ConvertTo-JsonWithoutHtmlEscaping -Depth 100 | Set-Content -Path src/agravityAPI-private/package.json
-
-# # add $repoUrl to package.json in line 20
-$fileContent = Get-Content "src\agravityAPI-private\package.json"
-$fileContent[7] =  $repoUrl
-$fileContent[40] = $fileContent[40] + "`n  " + $access
-# # write file
-$fileContent | Set-Content "src\agravityAPI-private\package.json"
 
 ############### public ###############
 
@@ -360,16 +362,9 @@ $json.keywords = $publicKeywords
 $json.author = $author
 $json.license = $licence
 $json.description = $description
-$json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
+Set-PackageMetadata $json
 
 $json | ConvertTo-JsonWithoutHtmlEscaping -Depth 100 | Set-Content -Path src/agravityAPI-public/package.json
-
-# # add $repoUrl to package.json in line 12
-$fileContent = Get-Content "src\agravityAPI-public\package.json"
-$fileContent[7] =  $repoUrl
-$fileContent[40] = $fileContent[40] + "`n  " + $access
-# # write file
-$fileContent | Set-Content "src\agravityAPI-public\package.json"
 
 # pretty print whole project using prettier
 npx prettier --write src/**
@@ -408,7 +403,9 @@ if ($answer -eq "y") {
         Assert-LastExitCode -CommandName "npm install (private)"
         npm run build
         Assert-LastExitCode -CommandName "npm run build (private)"
-        npm publish --access public @publishTagArgs
+        # publish the ng-packagr output: the source folder has only .ts files and no entry points
+        # "./" is required: a bare "dist" is resolved as the npm package named "dist"
+        npm publish ./dist --access public @publishTagArgs
         Assert-LastExitCode -CommandName "npm publish (private)"
         rimraf node_modules package-lock.json
         Assert-LastExitCode -CommandName "rimraf (private)"
@@ -419,7 +416,7 @@ if ($answer -eq "y") {
         Assert-LastExitCode -CommandName "npm install (public)"
         npm run build
         Assert-LastExitCode -CommandName "npm run build (public)"
-        npm publish --access public @publishTagArgs
+        npm publish ./dist --access public @publishTagArgs
         Assert-LastExitCode -CommandName "npm publish (public)"
         rimraf node_modules package-lock.json
         Assert-LastExitCode -CommandName "rimraf (public)"
