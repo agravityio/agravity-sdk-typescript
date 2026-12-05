@@ -165,7 +165,7 @@ function GetChangelogEntriesSinceLastTag {
     }
 
     # PowerShell returns the output line by line: join it, otherwise multi-line bodies fall apart
-    $rawLog = (git log $gitRange --format="%s%x1f%b%x1e" 2>$null) -join "`n"
+    $rawLog = (git log $gitRange --no-merges --format="%s%x1f%b%x1e" 2>$null) -join "`n"
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($rawLog)) {
         return @()
     }
@@ -189,9 +189,27 @@ function GetChangelogEntriesSinceLastTag {
             continue
         }
 
-        $bodyLines = ($body -split "`r?`n") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) -and $_ -notmatch '^(Co-Authored-By|Signed-off-by):' }
-        $indentedBody = ($bodyLines | ForEach-Object { "  - $($_.Trim())" }) -join "`n"
-        $entries += "- $subject`n$indentedBody"
+        # one sub-item per "- " item or paragraph of the body; lines wrapped in the commit message are joined
+        $items = @()
+        $current = $null
+        foreach ($line in ($body -split "`r?`n")) {
+            $text = $line.Trim()
+            if ($text -match '^(Co-Authored-By|Signed-off-by):') {
+                continue
+            }
+            if ($text -eq "") {
+                if ($null -ne $current) { $items += $current; $current = $null }
+            } elseif ($text -match '^[-*]\s+(.*)$') {
+                if ($null -ne $current) { $items += $current }
+                $current = $Matches[1]
+            } elseif ($null -ne $current) {
+                $current += " $text"
+            } else {
+                $current = $text
+            }
+        }
+        if ($null -ne $current) { $items += $current }
+        $entries += (@("- $subject") + ($items | ForEach-Object { "  - $_" })) -join "`n"
     }
 
     return $entries
