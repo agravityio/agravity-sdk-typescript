@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project does not adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 It will be upgraded when the Agravity Backend is upgraded and will have the same version.
 
+## AgravityAPI <a name="12.0.5"/> [12.0.5](https://www.npmjs.com/package/@agravity/private/v/12.0.5) (2026-12-11)
+
+- Just version upgrade to match backend
+
 ## AgravityAPI <a name="12.0.4"/> [12.0.4](https://www.npmjs.com/package/@agravity/private/v/12.0.4) (2026-12-06)
 
 - Publish with npm trusted publishing; repository url with .git
