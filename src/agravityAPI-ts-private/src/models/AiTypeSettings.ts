@@ -32,6 +32,10 @@ export interface AiTypeSettings {
 	/**
 	 *
 	 */
+	decision_deployment_name?: string | null;
+	/**
+	 *
+	 */
 	temperature?: number | null;
 	/**
 	 *
@@ -69,6 +73,7 @@ export function AiTypeSettingsFromJSONTyped(json: any, ignoreDiscriminator: bool
 	return {
 		type_prompt: json['type_prompt'] === undefined ? undefined : json['type_prompt'] === null ? null : json['type_prompt'],
 		deployment_name: json['deployment_name'] === undefined ? undefined : json['deployment_name'] === null ? null : json['deployment_name'],
+		decision_deployment_name: json['decision_deployment_name'] === undefined ? undefined : json['decision_deployment_name'] === null ? null : json['decision_deployment_name'],
 		temperature: json['temperature'] === undefined ? undefined : json['temperature'] === null ? null : json['temperature'],
 		fields: json['fields'] === undefined ? undefined : json['fields'] === null ? null : mapValues(json['fields'], AiFieldGenerationFromJSON),
 		default_fields: json['default_fields'] === undefined ? undefined : json['default_fields'] === null ? null : mapValues(json['default_fields'], AiFieldGenerationFromJSON),
@@ -89,6 +94,7 @@ export function AiTypeSettingsToJSONTyped(value?: AiTypeSettings | null, ignoreD
 	return {
 		type_prompt: value['type_prompt'],
 		deployment_name: value['deployment_name'],
+		decision_deployment_name: value['decision_deployment_name'],
 		temperature: value['temperature'],
 		fields: value['fields'] == null ? undefined : mapValues(value['fields'], AiFieldGenerationToJSON),
 		default_fields: value['default_fields'] == null ? undefined : mapValues(value['default_fields'], AiFieldGenerationToJSON),

@@ -10,6 +10,7 @@
 
 export interface AiModelDeployment {
 	name?: string | null;
+	kind?: string | null;
 	version?: string | null;
 	sku?: string | null;
 	has_temperature?: boolean | null;

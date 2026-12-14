@@ -34,6 +34,18 @@ export interface AiFieldGeneration {
 	 *
 	 */
 	translate_mapping?: boolean | null;
+	/**
+	 *
+	 */
+	engine?: string | null;
+	/**
+	 *
+	 */
+	options?: Array<string> | null;
+	/**
+	 *
+	 */
+	options_ref?: string | null;
 }
 
 /**
@@ -55,7 +67,10 @@ export function AiFieldGenerationFromJSONTyped(json: any, ignoreDiscriminator: b
 		prompt: json['prompt'] === undefined ? undefined : json['prompt'] === null ? null : json['prompt'],
 		field_type: json['field_type'] === undefined ? undefined : json['field_type'] === null ? null : json['field_type'],
 		mapping: json['mapping'] === undefined ? undefined : json['mapping'] === null ? null : json['mapping'],
-		translate_mapping: json['translate_mapping'] === undefined ? undefined : json['translate_mapping'] === null ? null : json['translate_mapping']
+		translate_mapping: json['translate_mapping'] === undefined ? undefined : json['translate_mapping'] === null ? null : json['translate_mapping'],
+		engine: json['engine'] === undefined ? undefined : json['engine'] === null ? null : json['engine'],
+		options: json['options'] === undefined ? undefined : json['options'] === null ? null : json['options'],
+		options_ref: json['options_ref'] === undefined ? undefined : json['options_ref'] === null ? null : json['options_ref']
 	};
 }
 
@@ -72,6 +87,9 @@ export function AiFieldGenerationToJSONTyped(value?: AiFieldGeneration | null, i
 		prompt: value['prompt'],
 		field_type: value['field_type'],
 		mapping: value['mapping'],
-		translate_mapping: value['translate_mapping']
+		translate_mapping: value['translate_mapping'],
+		engine: value['engine'],
+		options: value['options'],
+		options_ref: value['options_ref']
 	};
 }

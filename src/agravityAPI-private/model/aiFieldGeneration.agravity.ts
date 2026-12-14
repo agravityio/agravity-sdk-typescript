@@ -13,4 +13,7 @@ export interface AiFieldGeneration {
 	field_type?: string | null;
 	mapping?: string | null;
 	translate_mapping?: boolean | null;
+	engine?: string | null;
+	options?: Array<string> | null;
+	options_ref?: string | null;
 }

@@ -10,6 +10,7 @@
 
 export interface AiFieldGenerationTryOutResult {
 	value?: object | null;
+	probabilities?: { [key: string]: number } | null;
 	system_prompt?: string | null;
 	prompt?: string | null;
 }

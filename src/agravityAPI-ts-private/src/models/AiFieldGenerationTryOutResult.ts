@@ -25,6 +25,10 @@ export interface AiFieldGenerationTryOutResult {
 	/**
 	 *
 	 */
+	probabilities?: { [key: string]: number } | null;
+	/**
+	 *
+	 */
 	system_prompt?: string | null;
 	/**
 	 *
@@ -49,6 +53,7 @@ export function AiFieldGenerationTryOutResultFromJSONTyped(json: any, ignoreDisc
 	}
 	return {
 		value: json['value'] === undefined ? undefined : json['value'] === null ? null : json['value'],
+		probabilities: json['probabilities'] === undefined ? undefined : json['probabilities'] === null ? null : json['probabilities'],
 		system_prompt: json['system_prompt'] === undefined ? undefined : json['system_prompt'] === null ? null : json['system_prompt'],
 		prompt: json['prompt'] === undefined ? undefined : json['prompt'] === null ? null : json['prompt']
 	};
@@ -65,6 +70,7 @@ export function AiFieldGenerationTryOutResultToJSONTyped(value?: AiFieldGenerati
 
 	return {
 		value: value['value'],
+		probabilities: value['probabilities'],
 		system_prompt: value['system_prompt'],
 		prompt: value['prompt']
 	};

@@ -25,6 +25,10 @@ export interface AiModelDeployment {
 	/**
 	 *
 	 */
+	kind?: string | null;
+	/**
+	 *
+	 */
 	version?: string | null;
 	/**
 	 *
@@ -57,6 +61,7 @@ export function AiModelDeploymentFromJSONTyped(json: any, ignoreDiscriminator: b
 	}
 	return {
 		name: json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
+		kind: json['kind'] === undefined ? undefined : json['kind'] === null ? null : json['kind'],
 		version: json['version'] === undefined ? undefined : json['version'] === null ? null : json['version'],
 		sku: json['sku'] === undefined ? undefined : json['sku'] === null ? null : json['sku'],
 		has_temperature: json['has_temperature'] === undefined ? undefined : json['has_temperature'] === null ? null : json['has_temperature'],
@@ -75,6 +80,7 @@ export function AiModelDeploymentToJSONTyped(value?: AiModelDeployment | null, i
 
 	return {
 		name: value['name'],
+		kind: value['kind'],
 		version: value['version'],
 		sku: value['sku'],
 		has_temperature: value['has_temperature'],

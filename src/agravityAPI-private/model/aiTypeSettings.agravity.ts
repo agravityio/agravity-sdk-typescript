@@ -12,6 +12,7 @@ import { AiFieldGeneration } from './aiFieldGeneration.agravity';
 export interface AiTypeSettings {
 	type_prompt?: string | null;
 	deployment_name?: string | null;
+	decision_deployment_name?: string | null;
 	temperature?: number | null;
 	fields?: { [key: string]: AiFieldGeneration } | null;
 	default_fields?: { [key: string]: AiFieldGeneration } | null;
