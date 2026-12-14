@@ -51,6 +51,8 @@ export interface HttpGetSearchFacetByNameRequestParams {
 	collectiontypeid?: string;
 	/** Limits the result on collection id (and siblings). Will be overwritten by collectiontypeid parameter. */
 	collectionid?: string;
+	/** Limits the result on all collection types of the given workspace. Overwritten by collectiontypeid or collectionid parameter. */
+	workspaceid?: string;
 	/** Two modes supported: \&quot;any\&quot; or \&quot;all\&quot; search terms should be applied. (Only if Azure Search is enabled) */
 	mode?: string;
 	/** Key value filter for filterable strings and string collections separated by special \&#39;,,,\&#39;. For date or numbers \&quot;&lt;\&quot;, \&quot;&#x3D;\&quot; and \&quot;&gt;\&quot; are possible. Mode influences AND (all) and OR (any) of all filters. Multiple filters are separated by semicolons. (Only if Azure Search is enabled) */
@@ -74,6 +76,8 @@ export interface HttpGlobalSearchRequestParams {
 	collectiontypeid?: string;
 	/** Limits the result on collection id (and siblings). Will be overwritten by collectiontypeid parameter. */
 	collectionid?: string;
+	/** Limits the result on all collection types of the given workspace. Overwritten by collectiontypeid or collectionid parameter. */
+	workspaceid?: string;
 	/** Two modes supported: \&quot;any\&quot; or \&quot;all\&quot; search terms should be applied. (Only if Azure Search is enabled) */
 	mode?: string;
 	/** This will expose the thumbnail asset blob incl. URL with SAS Token. */
@@ -339,6 +343,7 @@ export class SearchManagementService extends BaseService {
 		}
 		const collectiontypeid = requestParameters?.collectiontypeid;
 		const collectionid = requestParameters?.collectionid;
+		const workspaceid = requestParameters?.workspaceid;
 		const mode = requestParameters?.mode;
 		const filter = requestParameters?.filter;
 		const scopefilter = requestParameters?.scopefilter;
@@ -354,6 +359,8 @@ export class SearchManagementService extends BaseService {
 		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'collectiontypeid', <any>collectiontypeid, QueryParamStyle.Form, true);
 
 		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'collectionid', <any>collectionid, QueryParamStyle.Form, true);
+
+		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'workspaceid', <any>workspaceid, QueryParamStyle.Form, true);
 
 		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'mode', <any>mode, QueryParamStyle.Form, true);
 
@@ -444,6 +451,7 @@ export class SearchManagementService extends BaseService {
 		const skip = requestParameters?.skip;
 		const collectiontypeid = requestParameters?.collectiontypeid;
 		const collectionid = requestParameters?.collectionid;
+		const workspaceid = requestParameters?.workspaceid;
 		const mode = requestParameters?.mode;
 		const expose = requestParameters?.expose;
 		const filter = requestParameters?.filter;
@@ -467,6 +475,8 @@ export class SearchManagementService extends BaseService {
 		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'collectiontypeid', <any>collectiontypeid, QueryParamStyle.Form, true);
 
 		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'collectionid', <any>collectionid, QueryParamStyle.Form, true);
+
+		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'workspaceid', <any>workspaceid, QueryParamStyle.Form, true);
 
 		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'mode', <any>mode, QueryParamStyle.Form, true);
 

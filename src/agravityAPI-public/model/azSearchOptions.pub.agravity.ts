@@ -14,6 +14,7 @@ export interface AzSearchOptions {
 	skip?: number | null;
 	collectiontypeid?: string | null;
 	collectionid?: string | null;
+	workspaceid?: string | null;
 	filter?: string | null;
 	orderby?: string | null;
 	mode?: string | null;

@@ -41,6 +41,10 @@ export interface AzSearchOptions {
 	/**
 	 *
 	 */
+	workspaceid?: string | null;
+	/**
+	 *
+	 */
 	filter?: string | null;
 	/**
 	 *
@@ -93,6 +97,7 @@ export function AzSearchOptionsFromJSONTyped(json: any, ignoreDiscriminator: boo
 		skip: json['skip'] === undefined ? undefined : json['skip'] === null ? null : json['skip'],
 		collectiontypeid: json['collectiontypeid'] === undefined ? undefined : json['collectiontypeid'] === null ? null : json['collectiontypeid'],
 		collectionid: json['collectionid'] === undefined ? undefined : json['collectionid'] === null ? null : json['collectionid'],
+		workspaceid: json['workspaceid'] === undefined ? undefined : json['workspaceid'] === null ? null : json['workspaceid'],
 		filter: json['filter'] === undefined ? undefined : json['filter'] === null ? null : json['filter'],
 		orderby: json['orderby'] === undefined ? undefined : json['orderby'] === null ? null : json['orderby'],
 		mode: json['mode'] === undefined ? undefined : json['mode'] === null ? null : json['mode'],
@@ -119,6 +124,7 @@ export function AzSearchOptionsToJSONTyped(value?: AzSearchOptions | null, ignor
 		skip: value['skip'],
 		collectiontypeid: value['collectiontypeid'],
 		collectionid: value['collectionid'],
+		workspaceid: value['workspaceid'],
 		filter: value['filter'],
 		orderby: value['orderby'],
 		mode: value['mode'],

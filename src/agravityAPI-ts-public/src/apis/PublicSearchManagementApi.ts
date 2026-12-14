@@ -36,6 +36,10 @@ export interface HttpGetSearchFacetByNameRequest {
 	 */
 	collectionid?: string;
 	/**
+	 * Limits the result on all collection types of the given workspace. Overwritten by collectiontypeid or collectionid parameter.
+	 */
+	workspaceid?: string;
+	/**
 	 * Two modes supported: "any" or "all" search terms should be applied. (Only if Azure Search is enabled)
 	 */
 	mode?: string;
@@ -78,6 +82,10 @@ export interface HttpGlobalSearchRequest {
 	 * Limits the result on collection id (and siblings). Will be overwritten by collectiontypeid parameter.
 	 */
 	collectionid?: string;
+	/**
+	 * Limits the result on all collection types of the given workspace. Overwritten by collectiontypeid or collectionid parameter.
+	 */
+	workspaceid?: string;
 	/**
 	 * Two modes supported: "any" or "all" search terms should be applied. (Only if Azure Search is enabled)
 	 */
@@ -184,6 +192,10 @@ export class PublicSearchManagementApi extends runtime.BaseAPI {
 			queryParameters['collectionid'] = requestParameters['collectionid'];
 		}
 
+		if (requestParameters['workspaceid'] != null) {
+			queryParameters['workspaceid'] = requestParameters['workspaceid'];
+		}
+
 		if (requestParameters['mode'] != null) {
 			queryParameters['mode'] = requestParameters['mode'];
 		}
@@ -266,6 +278,10 @@ export class PublicSearchManagementApi extends runtime.BaseAPI {
 
 		if (requestParameters['collectionid'] != null) {
 			queryParameters['collectionid'] = requestParameters['collectionid'];
+		}
+
+		if (requestParameters['workspaceid'] != null) {
+			queryParameters['workspaceid'] = requestParameters['workspaceid'];
 		}
 
 		if (requestParameters['mode'] != null) {
