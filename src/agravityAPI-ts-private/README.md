@@ -355,6 +355,7 @@ All URIs are relative to *http://localhost:7071/api*
 - [AiAsset](docs/AiAsset.md)
 - [AiAssetStatus](docs/AiAssetStatus.md)
 - [AiFieldGeneration](docs/AiFieldGeneration.md)
+- [AiFieldGenerationTryOutResult](docs/AiFieldGenerationTryOutResult.md)
 - [AiModelDeployment](docs/AiModelDeployment.md)
 - [AiSettings](docs/AiSettings.md)
 - [AiTypeSettings](docs/AiTypeSettings.md)

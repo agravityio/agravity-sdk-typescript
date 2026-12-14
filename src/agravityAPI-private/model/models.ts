@@ -8,6 +8,7 @@ export * from './agravityVersion.agravity';
 export * from './aiAsset.agravity';
 export * from './aiAssetStatus.agravity';
 export * from './aiFieldGeneration.agravity';
+export * from './aiFieldGenerationTryOutResult.agravity';
 export * from './aiModelDeployment.agravity';
 export * from './aiSettings.agravity';
 export * from './aiTypeSettings.agravity';

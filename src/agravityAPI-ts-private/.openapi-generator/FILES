@@ -65,6 +65,7 @@ src/models/AgravityVersion.ts
 src/models/AiAsset.ts
 src/models/AiAssetStatus.ts
 src/models/AiFieldGeneration.ts
+src/models/AiFieldGenerationTryOutResult.ts
 src/models/AiModelDeployment.ts
 src/models/AiSettings.ts
 src/models/AiTypeSettings.ts

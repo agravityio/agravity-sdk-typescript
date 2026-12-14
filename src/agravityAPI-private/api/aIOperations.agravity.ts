@@ -21,6 +21,8 @@ import { AiAsset } from '../model/aiAsset.agravity';
 // @ts-ignore
 import { AiAssetStatus } from '../model/aiAssetStatus.agravity';
 // @ts-ignore
+import { AiFieldGenerationTryOutResult } from '../model/aiFieldGenerationTryOutResult.agravity';
+// @ts-ignore
 import { AiModelDeployment } from '../model/aiModelDeployment.agravity';
 // @ts-ignore
 import { AiSettings } from '../model/aiSettings.agravity';
@@ -920,19 +922,19 @@ export class AIOperationsService extends BaseService {
 		observe?: 'body',
 		reportProgress?: boolean,
 		options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean }
-	): Observable<string>;
+	): Observable<AiFieldGenerationTryOutResult>;
 	public httpTryAIFieldGenerationPost(
 		requestParameters: HttpTryAIFieldGenerationPostRequestParams,
 		observe?: 'response',
 		reportProgress?: boolean,
 		options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean }
-	): Observable<HttpResponse<string>>;
+	): Observable<HttpResponse<AiFieldGenerationTryOutResult>>;
 	public httpTryAIFieldGenerationPost(
 		requestParameters: HttpTryAIFieldGenerationPostRequestParams,
 		observe?: 'events',
 		reportProgress?: boolean,
 		options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean }
-	): Observable<HttpEvent<string>>;
+	): Observable<HttpEvent<AiFieldGenerationTryOutResult>>;
 	public httpTryAIFieldGenerationPost(
 		requestParameters: HttpTryAIFieldGenerationPostRequestParams,
 		observe: any = 'body',
@@ -986,7 +988,7 @@ export class AIOperationsService extends BaseService {
 
 		let localVarPath = `/ai/fieldgeneration/${this.configuration.encodeParam({ name: 'id', value: id, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/${this.configuration.encodeParam({ name: 'fieldName', value: fieldName, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}`;
 		const { basePath, withCredentials } = this.configuration;
-		return this.httpClient.request<string>('post', `${basePath}${localVarPath}`, {
+		return this.httpClient.request<AiFieldGenerationTryOutResult>('post', `${basePath}${localVarPath}`, {
 			context: localVarHttpContext,
 			body: aiSettings,
 			responseType: <any>responseType_,

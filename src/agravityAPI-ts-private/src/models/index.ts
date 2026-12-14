@@ -10,6 +10,7 @@ export * from './AgravityVersion';
 export * from './AiAsset';
 export * from './AiAssetStatus';
 export * from './AiFieldGeneration';
+export * from './AiFieldGenerationTryOutResult';
 export * from './AiModelDeployment';
 export * from './AiSettings';
 export * from './AiTypeSettings';

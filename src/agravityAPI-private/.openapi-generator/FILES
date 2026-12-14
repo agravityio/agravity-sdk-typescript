@@ -68,6 +68,7 @@ model/agravityVersion.agravity.ts
 model/aiAsset.agravity.ts
 model/aiAssetStatus.agravity.ts
 model/aiFieldGeneration.agravity.ts
+model/aiFieldGenerationTryOutResult.agravity.ts
 model/aiModelDeployment.agravity.ts
 model/aiSettings.agravity.ts
 model/aiTypeSettings.agravity.ts

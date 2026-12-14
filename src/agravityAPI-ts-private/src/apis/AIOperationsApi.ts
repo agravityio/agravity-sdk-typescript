@@ -15,6 +15,7 @@ import * as runtime from '../runtime';
 import { type AgravityErrorResponse, AgravityErrorResponseFromJSON, AgravityErrorResponseToJSON } from '../models/AgravityErrorResponse';
 import { type AiAsset, AiAssetFromJSON, AiAssetToJSON } from '../models/AiAsset';
 import { type AiAssetStatus, AiAssetStatusFromJSON, AiAssetStatusToJSON } from '../models/AiAssetStatus';
+import { type AiFieldGenerationTryOutResult, AiFieldGenerationTryOutResultFromJSON, AiFieldGenerationTryOutResultToJSON } from '../models/AiFieldGenerationTryOutResult';
 import { type AiModelDeployment, AiModelDeploymentFromJSON, AiModelDeploymentToJSON } from '../models/AiModelDeployment';
 import { type AiSettings, AiSettingsFromJSON, AiSettingsToJSON } from '../models/AiSettings';
 import { type SearchResult, SearchResultFromJSON, SearchResultToJSON } from '../models/SearchResult';
@@ -684,21 +685,20 @@ export class AIOperationsApi extends runtime.BaseAPI {
 	/**
 	 * This endpoint tries out an AI Field generation on one asset and returns the result.
 	 */
-	async httpTryAIFieldGenerationPostRaw(requestParameters: HttpTryAIFieldGenerationPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<string>> {
+	async httpTryAIFieldGenerationPostRaw(
+		requestParameters: HttpTryAIFieldGenerationPostRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction
+	): Promise<runtime.ApiResponse<AiFieldGenerationTryOutResult>> {
 		const requestOptions = await this.httpTryAIFieldGenerationPostRequestOpts(requestParameters);
 		const response = await this.request(requestOptions, initOverrides);
 
-		if (this.isJsonMime(response.headers.get('content-type'))) {
-			return new runtime.JSONApiResponse<string>(response);
-		} else {
-			return new runtime.TextApiResponse(response) as any;
-		}
+		return new runtime.JSONApiResponse(response, (jsonValue) => AiFieldGenerationTryOutResultFromJSON(jsonValue));
 	}
 
 	/**
 	 * This endpoint tries out an AI Field generation on one asset and returns the result.
 	 */
-	async httpTryAIFieldGenerationPost(requestParameters: HttpTryAIFieldGenerationPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<string> {
+	async httpTryAIFieldGenerationPost(requestParameters: HttpTryAIFieldGenerationPostRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiFieldGenerationTryOutResult> {
 		const response = await this.httpTryAIFieldGenerationPostRaw(requestParameters, initOverrides);
 		return await response.value();
 	}
