@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AiVideoTypeSettings } from './aiVideoTypeSettings.agravity';
 import { AiTypeSettings } from './aiTypeSettings.agravity';
 
 export interface AiSettings {
@@ -16,7 +17,7 @@ export interface AiSettings {
 	field_types?: Array<string> | null;
 	image?: AiTypeSettings | null;
 	document?: AiTypeSettings | null;
-	video?: AiTypeSettings | null;
+	video?: AiVideoTypeSettings | null;
 	status?: string | null;
 	created_date?: string | null;
 	created_by?: string | null;

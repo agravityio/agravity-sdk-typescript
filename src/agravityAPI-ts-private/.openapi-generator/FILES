@@ -69,6 +69,7 @@ src/models/AiFieldGenerationTryOutResult.ts
 src/models/AiModelDeployment.ts
 src/models/AiSettings.ts
 src/models/AiTypeSettings.ts
+src/models/AiVideoTypeSettings.ts
 src/models/AllWebAppData.ts
 src/models/ApiKeyResponse.ts
 src/models/AppConfigTableEntity.ts
@@ -189,6 +190,7 @@ src/models/Translation.ts
 src/models/TranslationRequest.ts
 src/models/VersionEntity.ts
 src/models/VersionedAsset.ts
+src/models/VideoSummarySettings.ts
 src/models/WhereParam.ts
 src/models/WidgetLayout.ts
 src/models/WidgetProperties.ts

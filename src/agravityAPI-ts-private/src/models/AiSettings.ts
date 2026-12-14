@@ -12,6 +12,8 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { AiVideoTypeSettings } from './AiVideoTypeSettings';
+import { AiVideoTypeSettingsFromJSON, AiVideoTypeSettingsFromJSONTyped, AiVideoTypeSettingsToJSON, AiVideoTypeSettingsToJSONTyped } from './AiVideoTypeSettings';
 import type { AiTypeSettings } from './AiTypeSettings';
 import { AiTypeSettingsFromJSON, AiTypeSettingsFromJSONTyped, AiTypeSettingsToJSON, AiTypeSettingsToJSONTyped } from './AiTypeSettings';
 
@@ -48,7 +50,7 @@ export interface AiSettings {
 	/**
 	 *
 	 */
-	video?: AiTypeSettings | null;
+	video?: AiVideoTypeSettings | null;
 	/**
 	 *
 	 */
@@ -101,7 +103,7 @@ export function AiSettingsFromJSONTyped(json: any, ignoreDiscriminator: boolean)
 		field_types: json['field_types'] === undefined ? undefined : json['field_types'] === null ? null : json['field_types'],
 		image: json['image'] === undefined ? undefined : json['image'] === null ? null : AiTypeSettingsFromJSON(json['image']),
 		document: json['document'] === undefined ? undefined : json['document'] === null ? null : AiTypeSettingsFromJSON(json['document']),
-		video: json['video'] === undefined ? undefined : json['video'] === null ? null : AiTypeSettingsFromJSON(json['video']),
+		video: json['video'] === undefined ? undefined : json['video'] === null ? null : AiVideoTypeSettingsFromJSON(json['video']),
 		status: json['status'] === undefined ? undefined : json['status'] === null ? null : json['status'],
 		created_date: json['created_date'] === undefined ? undefined : json['created_date'] === null ? null : parseDateTime(json['created_date']),
 		created_by: json['created_by'] === undefined ? undefined : json['created_by'] === null ? null : json['created_by'],
@@ -128,7 +130,7 @@ export function AiSettingsToJSONTyped(value?: AiSettings | null, ignoreDiscrimin
 		field_types: value['field_types'],
 		image: AiTypeSettingsToJSON(value['image']),
 		document: AiTypeSettingsToJSON(value['document']),
-		video: AiTypeSettingsToJSON(value['video']),
+		video: AiVideoTypeSettingsToJSON(value['video']),
 		status: value['status'],
 		created_date: value['created_date'] == null ? value['created_date'] : serializeDateTime(value['created_date']),
 		created_by: value['created_by'],

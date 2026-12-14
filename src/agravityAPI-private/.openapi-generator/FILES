@@ -72,6 +72,7 @@ model/aiFieldGenerationTryOutResult.agravity.ts
 model/aiModelDeployment.agravity.ts
 model/aiSettings.agravity.ts
 model/aiTypeSettings.agravity.ts
+model/aiVideoTypeSettings.agravity.ts
 model/allWebAppData.agravity.ts
 model/apiKeyResponse.agravity.ts
 model/appConfigTableEntity.agravity.ts
@@ -193,6 +194,7 @@ model/translation.agravity.ts
 model/translationRequest.agravity.ts
 model/versionEntity.agravity.ts
 model/versionedAsset.agravity.ts
+model/videoSummarySettings.agravity.ts
 model/whereParam.agravity.ts
 model/widgetLayout.agravity.ts
 model/widgetProperties.agravity.ts
