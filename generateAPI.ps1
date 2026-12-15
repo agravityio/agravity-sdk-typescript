@@ -335,6 +335,8 @@ foreach ($folder in "agravityAPI-private", "agravityAPI-public", "agravityAPI-ts
         # the generated services import @angular/common/http
         $json.peerDependencies | Add-Member -NotePropertyName "@angular/common" -NotePropertyValue "^$angularVersion" -Force
         $json | Add-Member -NotePropertyName overrides -NotePropertyValue @{ 'magic-string' = '0.30.17' } -Force
+        # lets the portal build tree-shake the API; only the typescript-fetch generator sets it itself
+        $json | Add-Member -NotePropertyName sideEffects -NotePropertyValue $false -Force
     } else {
         # publish only the build output: without "files" npm falls back to .gitignore, which excludes dist
         $json | Add-Member -NotePropertyName files -NotePropertyValue @("dist") -Force
