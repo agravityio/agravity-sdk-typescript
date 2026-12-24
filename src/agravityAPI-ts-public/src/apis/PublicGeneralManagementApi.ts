@@ -41,6 +41,10 @@ export interface HttpTriggerDurableContinueRequest {
 	 * The instance ID of the durable function.
 	 */
 	instanceId: string;
+	/**
+	 * The callback token the backend issued for this instance (part of the callback URL). Requests without a valid token are rejected.
+	 */
+	token?: string;
 }
 
 export interface HttpTriggerDurableScchTrainingDoneRequest {
@@ -158,6 +162,10 @@ export class PublicGeneralManagementApi extends runtime.BaseAPI {
 		}
 
 		const queryParameters: any = {};
+
+		if (requestParameters['token'] != null) {
+			queryParameters['token'] = requestParameters['token'];
+		}
 
 		const headerParameters: runtime.HTTPHeaders = {};
 

@@ -42,6 +42,8 @@ export interface HttpGetDeletedEntitiesRequestParams {
 export interface HttpTriggerDurableContinueRequestParams {
 	/** The instance ID of the durable function. */
 	instanceId: string;
+	/** The callback token the backend issued for this instance (part of the callback URL). Requests without a valid token are rejected. */
+	token?: string;
 }
 
 export interface HttpTriggerDurableScchTrainingDoneRequestParams {
@@ -245,6 +247,11 @@ export class PublicGeneralManagementService extends BaseService {
 		if (instanceId === null || instanceId === undefined) {
 			throw new Error('Required parameter instanceId was null or undefined when calling httpTriggerDurableContinue.');
 		}
+		const token = requestParameters?.token;
+
+		let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+		localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'token', <any>token, QueryParamStyle.Form, true);
 
 		let localVarHeaders = this.defaultHeaders;
 
@@ -272,6 +279,7 @@ export class PublicGeneralManagementService extends BaseService {
 		const { basePath, withCredentials } = this.configuration;
 		return this.httpClient.request<AgravityInfoResponse>('get', `${basePath}${localVarPath}`, {
 			context: localVarHttpContext,
+			params: localVarQueryParameters.toHttpParams(),
 			responseType: <any>responseType_,
 			...(withCredentials ? { withCredentials } : {}),
 			headers: localVarHeaders,
