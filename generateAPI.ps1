@@ -1,7 +1,8 @@
 # Generates the four SDK packages from the locally running backend into .\src.
 # Publishing is done by GitHub Actions when a version tag is pushed (see README.md).
-#   -NoPrompt: run without waiting for key presses and without copying to the portal
-param ([switch]$NoPrompt)
+#   -NoPrompt: run without waiting for key presses and without asking for the copy to the portal
+#   -CopyToPortal: copy the Angular packages to the portal without asking
+param ([switch]$NoPrompt, [switch]$CopyToPortal)
 
 function Wait-Key {
     if ($NoPrompt) { return }
@@ -50,6 +51,22 @@ Write-Host "Generate API with apiVersion: $version"
 Wait-Key
 
 Write-Host "Start generating API ..."
+
+# download both contracts before anything is deleted: an expired token must not leave the repository without src
+try {
+    Invoke-WebRequest -Uri "http://localhost:7071/api/openapi/v3.json" -Headers @{"Authorization" = "$env:AGRAVITY_OAUTH2_TOKEN"} -OutFile "openapi-private.json" -ErrorAction Stop
+    Invoke-WebRequest -Uri "http://localhost:7072/api/openapi/v3.json" -OutFile "openapi-public.json" -ErrorAction Stop
+    foreach ($file in "openapi-private.json", "openapi-public.json") {
+        if ([string]::IsNullOrWhiteSpace((Get-Content $file -Raw))) { throw "$file is empty" }
+    }
+} catch {
+    Write-Host "Could not download the OpenAPI contracts: $($_.Exception.Message)"
+    Write-Host "Check that the backend is running and AGRAVITY_OAUTH2_TOKEN is valid"
+    Remove-Item -Path "openapi-private.json", "openapi-public.json" -Force -ErrorAction SilentlyContinue
+    Wait-Key
+    exit 1
+}
+
 Write-Host "Removing old src folder ..."
 
 # delete folder .\src without error output
@@ -59,48 +76,27 @@ Remove-Item -Path .\src -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host "Calling private API"
 
-# download file with Authentication header (Bearer token)
-Invoke-WebRequest -Uri "http://localhost:7071/api/openapi/v3.json" -Headers @{"Authorization" = "$env:AGRAVITY_OAUTH2_TOKEN"} -OutFile "openapi.json"
-
-# check if openapi.json exists and is not empty; if not: exit
-if (!(Test-Path "openapi.json") -or (Get-Content "openapi.json" -Raw) -eq "") {
-    Write-Host "openapi.json is empty or does not exist"
-    Write-Host "Please start backend before generating API"
-    Wait-Key
-    exit 1
-}
-
 $angularVersion = "21.0.0"
 
 #$params="apiModulePrefix=Agravity,configurationPrefix=Agravity,modelFileSuffix=.agravity,serviceFileSuffix=.agravity,ngVersion=14.0.0,npmName=agravityAPI-private,npmVersion=$version"
 $params = "apiModulePrefix=Agravity,configurationPrefix=Agravity,modelFileSuffix=.agravity,serviceFileSuffix=.agravity,ngVersion=$angularVersion,npmName=@agravity/private,supportsES6=true,npmRepository=https://registry.npmjs.org/,useSingleRequestParameter=true"
-#npx @openapitools/openapi-generator-cli generate -i openapi.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
-java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
+#npx @openapitools/openapi-generator-cli generate -i openapi-private.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
+java -jar $env:OPENAPI_GENERATOR generate -i openapi-private.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
 # framework independent client (Node 18+, browsers): uses fetch, property names stay as in the API (snake_case)
 $fetchParams = "supportsES6=true,npmRepository=https://registry.npmjs.org/,modelPropertyNaming=original"
-java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-fetch -o src/agravityAPI-ts-private/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-private"
+java -jar $env:OPENAPI_GENERATOR generate -i openapi-private.json -g typescript-fetch -o src/agravityAPI-ts-private/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-private"
 
-# delete openapi.json
-Remove-Item -Path .\openapi.json -Force
+# delete openapi-private.json
+Remove-Item -Path .\openapi-private.json -Force
 
 Write-Host "Calling public API"
-Invoke-WebRequest -Uri "http://localhost:7072/api/openapi/v3.json" -OutFile "openapi.json"
-
-# check if openapi.json exists and is not empty; if not: exit
-if (!(Test-Path "openapi.json") -or (Get-Content "openapi.json" -Raw) -eq "") {
-    Write-Host "openapi.json is empty or does not exist"
-    Write-Host "Please start backend before generating API"
-    Wait-Key
-    exit 1
-}
-
 $params = "apiModulePrefix=AgravityPublic,configurationPrefix=AgravityPublic,modelFileSuffix=.pub.agravity,serviceFileSuffix=.pub.agravity,ngVersion=$angularVersion,npmName=@agravity/public,supportsES6=true,npmRepository=https://registry.npmjs.org/,useSingleRequestParameter=true"
-#npx @openapitools/openapi-generator-cli generate -i openapi.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
-java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
-java -jar $env:OPENAPI_GENERATOR generate -i openapi.json -g typescript-fetch -o src/agravityAPI-ts-public/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-public"
+#npx @openapitools/openapi-generator-cli generate -i openapi-public.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
+java -jar $env:OPENAPI_GENERATOR generate -i openapi-public.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
+java -jar $env:OPENAPI_GENERATOR generate -i openapi-public.json -g typescript-fetch -o src/agravityAPI-ts-public/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-public"
 
-# delete openapi.json
-Remove-Item -Path .\openapi.json -Force
+# delete openapi-public.json
+Remove-Item -Path .\openapi-public.json -Force
 
 Write-Host "Generate complete"
 Write-Host "Start replacements"
@@ -225,7 +221,8 @@ function AddPublishedVersionToChangelog {
     $changelogContent = Get-Content -Path $ChangelogPath -Raw
     $versionHeader = "## AgravityAPI <a name=`"$Version`"/> [$Version](https://www.npmjs.com/package/@agravity/private/v/$Version) ($(Get-Date -Format 'yyyy-MM-dd'))"
 
-    if ($changelogContent.Contains($versionHeader)) {
+    # compare without the date: the same version can be generated on several days
+    if ($changelogContent.Contains("<a name=`"$Version`"/>")) {
         Write-Host "Changelog already contains version $Version"
         return
     }
@@ -353,8 +350,8 @@ npx prettier --write src/**
 ######################### ASK FOR COPY SRC FILES TO AGRVITY-ANGULAR-APP #########################
 
 # ask for copy src files to agrvity-angular-app
-$answer = "n"
-if (-not $NoPrompt) {
+$answer = if ($CopyToPortal) { "y" } else { "n" }
+if (-not $NoPrompt -and -not $CopyToPortal) {
     Write-Host "Do you want to copy src files to unleashed portal ($apiPath)? (y/n)"
     $answer = Read-Host
 }

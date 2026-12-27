@@ -23,7 +23,7 @@ You need Java (for `openapi-generator-cli.jar`), Node.js, git and the backend in
    - asks whether to copy the Angular packages to the portal (`..\..\portal_unleashed`, or the path in `apiPath.txt`),
    - adds an entry for the version to `changelog.md` and opens it in VS Code.
 
-   `-NoPrompt` skips the questions and the copy to the portal.
+   `-NoPrompt` skips the questions and the copy to the portal; `-NoPrompt -CopyToPortal` copies without asking.
 4. Review the changelog entry, commit everything as `AgravityAPI <version>`, push and open a pull request.
    The workflow `npm packages` builds and checks all four packages; merge when it passes.
 5. Tag the merge commit with the version and push the tag:
