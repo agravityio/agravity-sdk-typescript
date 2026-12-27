@@ -19,6 +19,7 @@ export interface DownloadFormat {
 	origin?: string | null;
 	fallback_thumb?: boolean | null;
 	target_filename?: string | null;
+	ai_watermark_position?: DownloadFormat.AiWatermarkPositionEnum | null;
 	translations?: { [key: string]: { [key: string]: any } } | null;
 	permissions?: Array<PermissionEntity> | null;
 	name?: string | null;
@@ -31,4 +32,14 @@ export interface DownloadFormat {
 	modified_by?: string | null;
 	pk?: string | null;
 	_etag?: string | null;
+}
+export namespace DownloadFormat {
+	export const AiWatermarkPositionEnum = {
+		None: 'None',
+		TopLeft: 'TopLeft',
+		TopRight: 'TopRight',
+		BottomLeft: 'BottomLeft',
+		BottomRight: 'BottomRight'
+	} as const;
+	export type AiWatermarkPositionEnum = (typeof AiWatermarkPositionEnum)[keyof typeof AiWatermarkPositionEnum];
 }

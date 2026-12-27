@@ -58,6 +58,10 @@ export interface DownloadFormat {
 	/**
 	 *
 	 */
+	ai_watermark_position?: DownloadFormatAiWatermarkPositionEnum | null;
+	/**
+	 *
+	 */
 	translations?: { [key: string]: { [key: string]: any } } | null;
 	/**
 	 *
@@ -106,6 +110,18 @@ export interface DownloadFormat {
 }
 
 /**
+ * @export
+ */
+export const DownloadFormatAiWatermarkPositionEnum = {
+	None: 'None',
+	TopLeft: 'TopLeft',
+	TopRight: 'TopRight',
+	BottomLeft: 'BottomLeft',
+	BottomRight: 'BottomRight'
+} as const;
+export type DownloadFormatAiWatermarkPositionEnum = (typeof DownloadFormatAiWatermarkPositionEnum)[keyof typeof DownloadFormatAiWatermarkPositionEnum];
+
+/**
  * Check if a given object implements the DownloadFormat interface.
  */
 export function instanceOfDownloadFormat(value: object): value is DownloadFormat {
@@ -129,6 +145,7 @@ export function DownloadFormatFromJSONTyped(json: any, ignoreDiscriminator: bool
 		origin: json['origin'] === undefined ? undefined : json['origin'] === null ? null : json['origin'],
 		fallback_thumb: json['fallback_thumb'] === undefined ? undefined : json['fallback_thumb'] === null ? null : json['fallback_thumb'],
 		target_filename: json['target_filename'] === undefined ? undefined : json['target_filename'] === null ? null : json['target_filename'],
+		ai_watermark_position: json['ai_watermark_position'] === undefined ? undefined : json['ai_watermark_position'] === null ? null : json['ai_watermark_position'],
 		translations: json['translations'] === undefined ? undefined : json['translations'] === null ? null : json['translations'],
 		permissions: json['permissions'] === undefined ? undefined : json['permissions'] === null ? null : (json['permissions'] as Array<any>).map(PermissionEntityFromJSON),
 		name: json['name'] === undefined ? undefined : json['name'] === null ? null : json['name'],
@@ -162,6 +179,7 @@ export function DownloadFormatToJSONTyped(value?: DownloadFormat | null, ignoreD
 		origin: value['origin'],
 		fallback_thumb: value['fallback_thumb'],
 		target_filename: value['target_filename'],
+		ai_watermark_position: value['ai_watermark_position'],
 		translations: value['translations'],
 		permissions: value['permissions'] == null ? undefined : (value['permissions'] as Array<any>).map(PermissionEntityToJSON),
 		name: value['name'],
