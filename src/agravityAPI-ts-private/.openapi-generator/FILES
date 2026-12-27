@@ -74,6 +74,7 @@ src/models/AllWebAppData.ts
 src/models/ApiKeyResponse.ts
 src/models/AppConfigTableEntity.ts
 src/models/Asset.ts
+src/models/AssetAiContent.ts
 src/models/AssetAvailability.ts
 src/models/AssetBlob.ts
 src/models/AssetBlobC2pa.ts

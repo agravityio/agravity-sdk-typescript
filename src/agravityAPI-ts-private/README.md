@@ -105,6 +105,7 @@ All URIs are relative to *http://localhost:7071/api*
 *AssetOperationsApi* | [**httpPatchAssetRepair**](docs/AssetOperationsApi.md#httppatchassetrepair) | **PATCH** /assets/{id}/repair | 
 *AssetOperationsApi* | [**httpPatchAssetRunQueue**](docs/AssetOperationsApi.md#httppatchassetrunqueue) | **PATCH** /assets/{id}/runqueue/{queueInput} | 
 *AssetOperationsApi* | [**httpPatchRenewAllAssets**](docs/AssetOperationsApi.md#httppatchrenewallassets) | **PATCH** /assetsrenew!! | 
+*AssetOperationsApi* | [**httpPutAssetAiContent**](docs/AssetOperationsApi.md#httpputassetaicontent) | **PUT** /assets/{id}/aicontent | 
 *AssetOperationsApi* | [**httpPutAssetAvailability**](docs/AssetOperationsApi.md#httpputassetavailability) | **PUT** /assets/{id}/availability | 
 *AssetOperationsApi* | [**httpRestoreAsset**](docs/AssetOperationsApi.md#httprestoreasset) | **POST** /assets/{id}/restore | 
 *AssetPublishingApi* | [**getPublishedAssetById**](docs/AssetPublishingApi.md#getpublishedassetbyid) | **GET** /assets/{id}/publish/{pid} | 
@@ -365,6 +366,7 @@ All URIs are relative to *http://localhost:7071/api*
 - [ApiKeyResponse](docs/ApiKeyResponse.md)
 - [AppConfigTableEntity](docs/AppConfigTableEntity.md)
 - [Asset](docs/Asset.md)
+- [AssetAiContent](docs/AssetAiContent.md)
 - [AssetAvailability](docs/AssetAvailability.md)
 - [AssetBlob](docs/AssetBlob.md)
 - [AssetBlobC2pa](docs/AssetBlobC2pa.md)

@@ -15,6 +15,7 @@ import * as runtime from '../runtime';
 import { type AgravityErrorResponse, AgravityErrorResponseFromJSON, AgravityErrorResponseToJSON } from '../models/AgravityErrorResponse';
 import { type AgravityInfoResponse, AgravityInfoResponseFromJSON, AgravityInfoResponseToJSON } from '../models/AgravityInfoResponse';
 import { type Asset, AssetFromJSON, AssetToJSON } from '../models/Asset';
+import { type AssetAiContent, AssetAiContentFromJSON, AssetAiContentToJSON } from '../models/AssetAiContent';
 import { type AssetAvailability, AssetAvailabilityFromJSON, AssetAvailabilityToJSON } from '../models/AssetAvailability';
 import { type AssetBlob, AssetBlobFromJSON, AssetBlobToJSON } from '../models/AssetBlob';
 import { type AssetBulkCheckoutBody, AssetBulkCheckoutBodyFromJSON, AssetBulkCheckoutBodyToJSON } from '../models/AssetBulkCheckoutBody';
@@ -356,6 +357,17 @@ export interface HttpPatchAssetRunQueueRequest {
 	 * The name of the queue(s) which should be executed. (Comma separated)
 	 */
 	queueInput: string;
+}
+
+export interface HttpPutAssetAiContentRequest {
+	/**
+	 * The ID of the asset.
+	 */
+	id: string;
+	/**
+	 *
+	 */
+	assetAiContent: AssetAiContent;
 }
 
 export interface HttpPutAssetAvailabilityRequest {
@@ -1781,6 +1793,59 @@ export class AssetOperationsApi extends runtime.BaseAPI {
 	 */
 	async httpPatchRenewAllAssets(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AgravityInfoResponse> {
 		const response = await this.httpPatchRenewAllAssetsRaw(initOverrides);
+		return await response.value();
+	}
+
+	/**
+	 * Creates request options for httpPutAssetAiContent without sending the request
+	 */
+	async httpPutAssetAiContentRequestOpts(requestParameters: HttpPutAssetAiContentRequest): Promise<runtime.RequestOpts> {
+		if (requestParameters['id'] == null) {
+			throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling httpPutAssetAiContent().');
+		}
+
+		if (requestParameters['assetAiContent'] == null) {
+			throw new runtime.RequiredError('assetAiContent', 'Required parameter "assetAiContent" was null or undefined when calling httpPutAssetAiContent().');
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		headerParameters['Content-Type'] = 'application/json';
+
+		if (this.configuration && this.configuration.accessToken) {
+			// oauth required
+			headerParameters['Authorization'] = await this.configuration.accessToken('msal_auth', ['api://e15488f6-5879-4a60-b198-f29ee225bd49/user_impersonation']);
+		}
+
+		let urlPath = `/assets/{id}/aicontent`;
+		urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+		return {
+			path: urlPath,
+			method: 'PUT',
+			headers: headerParameters,
+			query: queryParameters,
+			body: AssetAiContentToJSON(requestParameters['assetAiContent'])
+		};
+	}
+
+	/**
+	 * This endpoint sets the AI content (involvement of generative AI) of the original of an asset manually: None (not AI generated), AiModified or AiGenerated, e.g. for assets without C2PA content credentials. A manual value is kept when the asset is processed again and is reset by a new version. If the C2PA manifest proves the involvement of generative AI (AiGenerated or AiModified), the value can not be changed and a later extracted manifest proving it replaces a manual value.
+	 */
+	async httpPutAssetAiContentRaw(requestParameters: HttpPutAssetAiContentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AssetAiContent>> {
+		const requestOptions = await this.httpPutAssetAiContentRequestOpts(requestParameters);
+		const response = await this.request(requestOptions, initOverrides);
+
+		return new runtime.JSONApiResponse(response, (jsonValue) => AssetAiContentFromJSON(jsonValue));
+	}
+
+	/**
+	 * This endpoint sets the AI content (involvement of generative AI) of the original of an asset manually: None (not AI generated), AiModified or AiGenerated, e.g. for assets without C2PA content credentials. A manual value is kept when the asset is processed again and is reset by a new version. If the C2PA manifest proves the involvement of generative AI (AiGenerated or AiModified), the value can not be changed and a later extracted manifest proving it replaces a manual value.
+	 */
+	async httpPutAssetAiContent(requestParameters: HttpPutAssetAiContentRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AssetAiContent> {
+		const response = await this.httpPutAssetAiContentRaw(requestParameters, initOverrides);
 		return await response.value();
 	}
 

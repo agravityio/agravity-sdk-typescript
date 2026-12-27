@@ -58,6 +58,8 @@ export interface AssetBlob {
 	uploaded_date?: string | null;
 	uploaded_by?: string | null;
 	c2pa?: AssetBlobC2pa | null;
+	ai_content?: AssetBlob.AiContentEnum | null;
+	ai_content_source?: AssetBlob.AiContentSourceEnum | null;
 }
 export namespace AssetBlob {
 	export const BlobTypeEnum = {
@@ -76,4 +78,15 @@ export namespace AssetBlob {
 		Square: 'SQUARE'
 	} as const;
 	export type OrientationEnum = (typeof OrientationEnum)[keyof typeof OrientationEnum];
+	export const AiContentEnum = {
+		None: 'None',
+		AiModified: 'AiModified',
+		AiGenerated: 'AiGenerated'
+	} as const;
+	export type AiContentEnum = (typeof AiContentEnum)[keyof typeof AiContentEnum];
+	export const AiContentSourceEnum = {
+		C2pa: 'C2pa',
+		Manual: 'Manual'
+	} as const;
+	export type AiContentSourceEnum = (typeof AiContentSourceEnum)[keyof typeof AiContentSourceEnum];
 }

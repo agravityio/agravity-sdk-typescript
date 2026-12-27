@@ -17,6 +17,7 @@ export * from './allWebAppData.agravity';
 export * from './apiKeyResponse.agravity';
 export * from './appConfigTableEntity.agravity';
 export * from './asset.agravity';
+export * from './assetAiContent.agravity';
 export * from './assetAvailability.agravity';
 export * from './assetBlob.agravity';
 export * from './assetBlobC2pa.agravity';

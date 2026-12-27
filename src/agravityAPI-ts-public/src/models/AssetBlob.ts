@@ -213,6 +213,14 @@ export interface AssetBlob {
 	 *
 	 */
 	c2pa?: AssetBlobC2pa | null;
+	/**
+	 *
+	 */
+	ai_content?: AssetBlobAiContentEnum | null;
+	/**
+	 *
+	 */
+	ai_content_source?: AssetBlobAiContentSourceEnum | null;
 }
 
 /**
@@ -238,6 +246,25 @@ export const AssetBlobOrientationEnum = {
 	Square: 'SQUARE'
 } as const;
 export type AssetBlobOrientationEnum = (typeof AssetBlobOrientationEnum)[keyof typeof AssetBlobOrientationEnum];
+
+/**
+ * @export
+ */
+export const AssetBlobAiContentEnum = {
+	None: 'None',
+	AiModified: 'AiModified',
+	AiGenerated: 'AiGenerated'
+} as const;
+export type AssetBlobAiContentEnum = (typeof AssetBlobAiContentEnum)[keyof typeof AssetBlobAiContentEnum];
+
+/**
+ * @export
+ */
+export const AssetBlobAiContentSourceEnum = {
+	C2pa: 'C2pa',
+	Manual: 'Manual'
+} as const;
+export type AssetBlobAiContentSourceEnum = (typeof AssetBlobAiContentSourceEnum)[keyof typeof AssetBlobAiContentSourceEnum];
 
 /**
  * Check if a given object implements the AssetBlob interface.
@@ -302,7 +329,9 @@ export function AssetBlobFromJSONTyped(json: any, ignoreDiscriminator: boolean):
 		expires: json['expires'] === undefined ? undefined : json['expires'] === null ? null : parseDateTime(json['expires']),
 		uploaded_date: json['uploaded_date'] === undefined ? undefined : json['uploaded_date'] === null ? null : parseDateTime(json['uploaded_date']),
 		uploaded_by: json['uploaded_by'] === undefined ? undefined : json['uploaded_by'] === null ? null : json['uploaded_by'],
-		c2pa: json['c2pa'] === undefined ? undefined : json['c2pa'] === null ? null : AssetBlobC2paFromJSON(json['c2pa'])
+		c2pa: json['c2pa'] === undefined ? undefined : json['c2pa'] === null ? null : AssetBlobC2paFromJSON(json['c2pa']),
+		ai_content: json['ai_content'] === undefined ? undefined : json['ai_content'] === null ? null : json['ai_content'],
+		ai_content_source: json['ai_content_source'] === undefined ? undefined : json['ai_content_source'] === null ? null : json['ai_content_source']
 	};
 }
 
@@ -363,6 +392,8 @@ export function AssetBlobToJSONTyped(value?: AssetBlob | null, ignoreDiscriminat
 		expires: value['expires'] == null ? value['expires'] : serializeDateTime(value['expires']),
 		uploaded_date: value['uploaded_date'] == null ? value['uploaded_date'] : serializeDateTime(value['uploaded_date']),
 		uploaded_by: value['uploaded_by'],
-		c2pa: AssetBlobC2paToJSON(value['c2pa'])
+		c2pa: AssetBlobC2paToJSON(value['c2pa']),
+		ai_content: value['ai_content'],
+		ai_content_source: value['ai_content_source']
 	};
 }

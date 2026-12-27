@@ -19,6 +19,7 @@ export * from './AllWebAppData';
 export * from './ApiKeyResponse';
 export * from './AppConfigTableEntity';
 export * from './Asset';
+export * from './AssetAiContent';
 export * from './AssetAvailability';
 export * from './AssetBlob';
 export * from './AssetBlobC2pa';
