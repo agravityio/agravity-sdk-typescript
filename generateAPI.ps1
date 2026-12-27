@@ -10,6 +10,14 @@ function Wait-Key {
     $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
 }
 
+function Assert-Generated {
+    if ($LASTEXITCODE -eq 0) { return }
+    Write-Host "OpenAPI Generator failed (see above). Undo the deleted folder with: git restore src"
+    Remove-Item -Path "openapi-private.json", "openapi-public.json" -Force -ErrorAction SilentlyContinue
+    Wait-Key
+    exit 1
+}
+
 # check if $env:OAUTH2_TOKEN is set, if not: exit
 if ($null -eq $env:AGRAVITY_OAUTH2_TOKEN) {
     Write-Host "Please set AGRAVITY_OAUTH2_TOKEN environment variable"
@@ -82,9 +90,11 @@ $angularVersion = "21.0.0"
 $params = "apiModulePrefix=Agravity,configurationPrefix=Agravity,modelFileSuffix=.agravity,serviceFileSuffix=.agravity,ngVersion=$angularVersion,npmName=@agravity/private,supportsES6=true,npmRepository=https://registry.npmjs.org/,useSingleRequestParameter=true"
 #npx @openapitools/openapi-generator-cli generate -i openapi-private.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
 java -jar $env:OPENAPI_GENERATOR generate -i openapi-private.json -g typescript-angular -o src/agravityAPI-private/ --additional-properties=$params
+Assert-Generated
 # framework independent client (Node 18+, browsers): uses fetch, property names stay as in the API (snake_case)
 $fetchParams = "supportsES6=true,npmRepository=https://registry.npmjs.org/,modelPropertyNaming=original"
 java -jar $env:OPENAPI_GENERATOR generate -i openapi-private.json -g typescript-fetch -o src/agravityAPI-ts-private/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-private"
+Assert-Generated
 
 # delete openapi-private.json
 Remove-Item -Path .\openapi-private.json -Force
@@ -93,7 +103,9 @@ Write-Host "Calling public API"
 $params = "apiModulePrefix=AgravityPublic,configurationPrefix=AgravityPublic,modelFileSuffix=.pub.agravity,serviceFileSuffix=.pub.agravity,ngVersion=$angularVersion,npmName=@agravity/public,supportsES6=true,npmRepository=https://registry.npmjs.org/,useSingleRequestParameter=true"
 #npx @openapitools/openapi-generator-cli generate -i openapi-public.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
 java -jar $env:OPENAPI_GENERATOR generate -i openapi-public.json -g typescript-angular -o src/agravityAPI-public/ --additional-properties=$params
+Assert-Generated
 java -jar $env:OPENAPI_GENERATOR generate -i openapi-public.json -g typescript-fetch -o src/agravityAPI-ts-public/ --global-property "apiDocs=false,modelDocs=false" --additional-properties="$fetchParams,npmName=@agravity/ts-public"
+Assert-Generated
 
 # delete openapi-public.json
 Remove-Item -Path .\openapi-public.json -Force
