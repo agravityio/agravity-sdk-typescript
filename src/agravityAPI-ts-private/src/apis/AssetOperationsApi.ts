@@ -223,6 +223,13 @@ export interface HttpGetAssetCollectionsByIdRequest {
 	acceptLanguage?: string;
 }
 
+export interface HttpGetAssetContentCredentialsByIdRequest {
+	/**
+	 * The ID of the asset.
+	 */
+	id: string;
+}
+
 export interface HttpGetAssetDownloadRequest {
 	/**
 	 * The ID of the asset.
@@ -1074,6 +1081,55 @@ export class AssetOperationsApi extends runtime.BaseAPI {
 	 */
 	async httpGetAssetCollectionsById(requestParameters: HttpGetAssetCollectionsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Collection>> {
 		const response = await this.httpGetAssetCollectionsByIdRaw(requestParameters, initOverrides);
+		return await response.value();
+	}
+
+	/**
+	 * Creates request options for httpGetAssetContentCredentialsById without sending the request
+	 */
+	async httpGetAssetContentCredentialsByIdRequestOpts(requestParameters: HttpGetAssetContentCredentialsByIdRequest): Promise<runtime.RequestOpts> {
+		if (requestParameters['id'] == null) {
+			throw new runtime.RequiredError('id', 'Required parameter "id" was null or undefined when calling httpGetAssetContentCredentialsById().');
+		}
+
+		const queryParameters: any = {};
+
+		const headerParameters: runtime.HTTPHeaders = {};
+
+		if (this.configuration && this.configuration.accessToken) {
+			// oauth required
+			headerParameters['Authorization'] = await this.configuration.accessToken('msal_auth', ['api://e15488f6-5879-4a60-b198-f29ee225bd49/user_impersonation']);
+		}
+
+		let urlPath = `/assets/{id}/contentcredentials`;
+		urlPath = urlPath.replace('{id}', encodeURIComponent(String(requestParameters['id'])));
+
+		return {
+			path: urlPath,
+			method: 'GET',
+			headers: headerParameters,
+			query: queryParameters
+		};
+	}
+
+	/**
+	 * This endpoint returns the C2PA content credentials (manifest store incl. validation result) of an asset.
+	 */
+	async httpGetAssetContentCredentialsByIdRaw(
+		requestParameters: HttpGetAssetContentCredentialsByIdRequest,
+		initOverrides?: RequestInit | runtime.InitOverrideFunction
+	): Promise<runtime.ApiResponse<object>> {
+		const requestOptions = await this.httpGetAssetContentCredentialsByIdRequestOpts(requestParameters);
+		const response = await this.request(requestOptions, initOverrides);
+
+		return new runtime.JSONApiResponse<any>(response);
+	}
+
+	/**
+	 * This endpoint returns the C2PA content credentials (manifest store incl. validation result) of an asset.
+	 */
+	async httpGetAssetContentCredentialsById(requestParameters: HttpGetAssetContentCredentialsByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
+		const response = await this.httpGetAssetContentCredentialsByIdRaw(requestParameters, initOverrides);
 		return await response.value();
 	}
 

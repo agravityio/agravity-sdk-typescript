@@ -181,6 +181,7 @@ All URIs are relative to *http://localhost:7072/api*
 - [Asset](docs/Asset.md)
 - [AssetAvailability](docs/AssetAvailability.md)
 - [AssetBlob](docs/AssetBlob.md)
+- [AssetBlobC2pa](docs/AssetBlobC2pa.md)
 - [AssetBulkUpdate](docs/AssetBulkUpdate.md)
 - [AssetCheckout](docs/AssetCheckout.md)
 - [AssetIconRule](docs/AssetIconRule.md)

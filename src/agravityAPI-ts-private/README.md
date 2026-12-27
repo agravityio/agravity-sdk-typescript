@@ -91,6 +91,7 @@ All URIs are relative to *http://localhost:7071/api*
 *AssetOperationsApi* | [**httpGetAllAssetsCheckOnCriteria**](docs/AssetOperationsApi.md#httpgetallassetscheckoncriteria) | **GET** /assetscheck | 
 *AssetOperationsApi* | [**httpGetAssetBlob**](docs/AssetOperationsApi.md#httpgetassetblob) | **GET** /assets/{id}/blobs | 
 *AssetOperationsApi* | [**httpGetAssetCollectionsById**](docs/AssetOperationsApi.md#httpgetassetcollectionsbyid) | **GET** /assets/{id}/collections | 
+*AssetOperationsApi* | [**httpGetAssetContentCredentialsById**](docs/AssetOperationsApi.md#httpgetassetcontentcredentialsbyid) | **GET** /assets/{id}/contentcredentials | 
 *AssetOperationsApi* | [**httpGetAssetDownload**](docs/AssetOperationsApi.md#httpgetassetdownload) | **GET** /assets/{id}/download | 
 *AssetOperationsApi* | [**httpGetAssetRelationsById**](docs/AssetOperationsApi.md#httpgetassetrelationsbyid) | **GET** /assets/{id}/relations | 
 *AssetOperationsApi* | [**httpGetAssetTechDataById**](docs/AssetOperationsApi.md#httpgetassettechdatabyid) | **GET** /assets/{id}/techdata | 
@@ -366,6 +367,7 @@ All URIs are relative to *http://localhost:7071/api*
 - [Asset](docs/Asset.md)
 - [AssetAvailability](docs/AssetAvailability.md)
 - [AssetBlob](docs/AssetBlob.md)
+- [AssetBlobC2pa](docs/AssetBlobC2pa.md)
 - [AssetBulkCheckoutBody](docs/AssetBulkCheckoutBody.md)
 - [AssetBulkCheckoutResult](docs/AssetBulkCheckoutResult.md)
 - [AssetBulkUpdate](docs/AssetBulkUpdate.md)

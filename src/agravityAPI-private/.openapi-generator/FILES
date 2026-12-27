@@ -79,6 +79,7 @@ model/appConfigTableEntity.agravity.ts
 model/asset.agravity.ts
 model/assetAvailability.agravity.ts
 model/assetBlob.agravity.ts
+model/assetBlobC2pa.agravity.ts
 model/assetBulkCheckoutBody.agravity.ts
 model/assetBulkCheckoutResult.agravity.ts
 model/assetBulkUpdate.agravity.ts

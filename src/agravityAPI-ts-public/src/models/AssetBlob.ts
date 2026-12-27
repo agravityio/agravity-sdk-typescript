@@ -12,6 +12,9 @@
  */
 
 import { mapValues, parseDate, parseDateTime, serializeDate, serializeDateTime } from '../runtime';
+import type { AssetBlobC2pa } from './AssetBlobC2pa';
+import { AssetBlobC2paFromJSON, AssetBlobC2paFromJSONTyped, AssetBlobC2paToJSON, AssetBlobC2paToJSONTyped } from './AssetBlobC2pa';
+
 /**
  *
  * @export
@@ -206,6 +209,10 @@ export interface AssetBlob {
 	 *
 	 */
 	uploaded_by?: string | null;
+	/**
+	 *
+	 */
+	c2pa?: AssetBlobC2pa | null;
 }
 
 /**
@@ -294,7 +301,8 @@ export function AssetBlobFromJSONTyped(json: any, ignoreDiscriminator: boolean):
 		downloadable: json['downloadable'] === undefined ? undefined : json['downloadable'] === null ? null : json['downloadable'],
 		expires: json['expires'] === undefined ? undefined : json['expires'] === null ? null : parseDateTime(json['expires']),
 		uploaded_date: json['uploaded_date'] === undefined ? undefined : json['uploaded_date'] === null ? null : parseDateTime(json['uploaded_date']),
-		uploaded_by: json['uploaded_by'] === undefined ? undefined : json['uploaded_by'] === null ? null : json['uploaded_by']
+		uploaded_by: json['uploaded_by'] === undefined ? undefined : json['uploaded_by'] === null ? null : json['uploaded_by'],
+		c2pa: json['c2pa'] === undefined ? undefined : json['c2pa'] === null ? null : AssetBlobC2paFromJSON(json['c2pa'])
 	};
 }
 
@@ -354,6 +362,7 @@ export function AssetBlobToJSONTyped(value?: AssetBlob | null, ignoreDiscriminat
 		downloadable: value['downloadable'],
 		expires: value['expires'] == null ? value['expires'] : serializeDateTime(value['expires']),
 		uploaded_date: value['uploaded_date'] == null ? value['uploaded_date'] : serializeDateTime(value['uploaded_date']),
-		uploaded_by: value['uploaded_by']
+		uploaded_by: value['uploaded_by'],
+		c2pa: AssetBlobC2paToJSON(value['c2pa'])
 	};
 }

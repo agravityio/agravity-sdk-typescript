@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { AssetBlobC2pa } from './assetBlobC2pa.agravity';
 
 export interface AssetBlob {
 	blob_type?: AssetBlob.BlobTypeEnum;
@@ -56,6 +57,7 @@ export interface AssetBlob {
 	expires?: string | null;
 	uploaded_date?: string | null;
 	uploaded_by?: string | null;
+	c2pa?: AssetBlobC2pa | null;
 }
 export namespace AssetBlob {
 	export const BlobTypeEnum = {

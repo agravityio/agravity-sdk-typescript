@@ -76,6 +76,7 @@ src/models/AppConfigTableEntity.ts
 src/models/Asset.ts
 src/models/AssetAvailability.ts
 src/models/AssetBlob.ts
+src/models/AssetBlobC2pa.ts
 src/models/AssetBulkCheckoutBody.ts
 src/models/AssetBulkCheckoutResult.ts
 src/models/AssetBulkUpdate.ts

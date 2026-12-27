@@ -9,6 +9,7 @@ export * from './AllWebAppData';
 export * from './Asset';
 export * from './AssetAvailability';
 export * from './AssetBlob';
+export * from './AssetBlobC2pa';
 export * from './AssetBulkUpdate';
 export * from './AssetCheckout';
 export * from './AssetIconRule';

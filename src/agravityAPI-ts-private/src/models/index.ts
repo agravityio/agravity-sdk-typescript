@@ -21,6 +21,7 @@ export * from './AppConfigTableEntity';
 export * from './Asset';
 export * from './AssetAvailability';
 export * from './AssetBlob';
+export * from './AssetBlobC2pa';
 export * from './AssetBulkCheckoutBody';
 export * from './AssetBulkCheckoutResult';
 export * from './AssetBulkUpdate';
