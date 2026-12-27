@@ -46,5 +46,6 @@
 	"license": "MIT",
 	"overrides": {
 		"magic-string": "0.30.17"
-	}
+	},
+	"sideEffects": false
 }
