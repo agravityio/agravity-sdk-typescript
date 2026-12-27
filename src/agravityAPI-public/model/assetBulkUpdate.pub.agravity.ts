@@ -13,4 +13,13 @@ export interface AssetBulkUpdate {
 	collection_id?: string | null;
 	ref_asset?: Asset;
 	asset_ids?: Array<string> | null;
+	ai_content?: AssetBulkUpdate.AiContentEnum | null;
+}
+export namespace AssetBulkUpdate {
+	export const AiContentEnum = {
+		None: 'None',
+		AiModified: 'AiModified',
+		AiGenerated: 'AiGenerated'
+	} as const;
+	export type AiContentEnum = (typeof AiContentEnum)[keyof typeof AiContentEnum];
 }

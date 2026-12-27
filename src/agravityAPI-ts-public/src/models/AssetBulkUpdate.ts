@@ -33,7 +33,21 @@ export interface AssetBulkUpdate {
 	 *
 	 */
 	asset_ids?: Array<string> | null;
+	/**
+	 *
+	 */
+	ai_content?: AssetBulkUpdateAiContentEnum | null;
 }
+
+/**
+ * @export
+ */
+export const AssetBulkUpdateAiContentEnum = {
+	None: 'None',
+	AiModified: 'AiModified',
+	AiGenerated: 'AiGenerated'
+} as const;
+export type AssetBulkUpdateAiContentEnum = (typeof AssetBulkUpdateAiContentEnum)[keyof typeof AssetBulkUpdateAiContentEnum];
 
 /**
  * Check if a given object implements the AssetBulkUpdate interface.
@@ -53,7 +67,8 @@ export function AssetBulkUpdateFromJSONTyped(json: any, ignoreDiscriminator: boo
 	return {
 		collection_id: json['collection_id'] === undefined ? undefined : json['collection_id'] === null ? null : json['collection_id'],
 		ref_asset: json['ref_asset'] == null ? undefined : AssetFromJSON(json['ref_asset']),
-		asset_ids: json['asset_ids'] === undefined ? undefined : json['asset_ids'] === null ? null : json['asset_ids']
+		asset_ids: json['asset_ids'] === undefined ? undefined : json['asset_ids'] === null ? null : json['asset_ids'],
+		ai_content: json['ai_content'] === undefined ? undefined : json['ai_content'] === null ? null : json['ai_content']
 	};
 }
 
@@ -69,6 +84,7 @@ export function AssetBulkUpdateToJSONTyped(value?: AssetBulkUpdate | null, ignor
 	return {
 		collection_id: value['collection_id'],
 		ref_asset: AssetToJSON(value['ref_asset']),
-		asset_ids: value['asset_ids']
+		asset_ids: value['asset_ids'],
+		ai_content: value['ai_content']
 	};
 }

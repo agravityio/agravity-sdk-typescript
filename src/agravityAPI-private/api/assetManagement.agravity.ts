@@ -42,19 +42,19 @@ export interface HttpAssetUploadFileRequestParams {
 }
 
 export interface HttpAssetsBulkDeleteUpdateRequestParams {
-	/** This endpoint updates multiple assets. The containing keywords (tags) will removed if existing. Only custom values are removed on assets which have those items. */
+	/** This endpoint updates multiple assets. The containing keywords (tags) will removed if existing. Only custom values are removed on assets which have those items. \&#39;ai_content\&#39; is ignored. */
 	assetBulkUpdate: AssetBulkUpdate;
 }
 
 export interface HttpAssetsBulkPostUpdateRequestParams {
-	/** This endpoint updates multiple assets. The containing keywords (tags) will be distinctly added (no removal). Only custom values are added on assets which have those items. */
+	/** This endpoint updates multiple assets. The containing keywords (tags) will be distinctly added (no removal). Only custom values are added on assets which have those items. The optional \&#39;ai_content\&#39; (None, AiModified, AiGenerated) sets the involvement of generative AI of all assets manually; without it (or null) the AI involvement stays unchanged. It is only read from the top level, not from \&#39;ref_asset\&#39;. It is skipped for assets without original and for assets whose C2PA content credentials prove the involvement of generative AI; their other changes are still saved. To set only \&#39;ai_content\&#39;, send it with \&#39;asset_ids\&#39; and without \&#39;ref_asset\&#39;. */
 	assetBulkUpdate: AssetBulkUpdate;
 	/** The requested language of the response. If not matching it falls back to default language. */
 	acceptLanguage?: string;
 }
 
 export interface HttpAssetsBulkPutUpdateRequestParams {
-	/** This endpoint updates multiple assets. The containing keywords (tags) will replace existing. Only custom values are replaced on assets which have those items. */
+	/** This endpoint updates multiple assets. The containing keywords (tags) will replace existing. Only custom values are replaced on assets which have those items. The optional \&#39;ai_content\&#39; (None, AiModified, AiGenerated) sets the involvement of generative AI of all assets manually; without it (or null) the AI involvement stays unchanged. It is only read from the top level, not from \&#39;ref_asset\&#39;. It is skipped for assets without original and for assets whose C2PA content credentials prove the involvement of generative AI; their other changes are still saved. PUT also replaces the description and the additional properties, even if they are missing in \&#39;ref_asset\&#39;: use POST to set only \&#39;ai_content\&#39;. */
 	assetBulkUpdate: AssetBulkUpdate;
 	/** The requested language of the response. If not matching it falls back to default language. */
 	acceptLanguage?: string;
